@@ -1,0 +1,5 @@
+Fusion_Method,Dice,Source
+Elementwise mean,0.8771,Interim presentation slide 13
+Trained concatenation,0.8764,Interim presentation slide 13
+Gated fusion,0.8761,Interim presentation slide 13
+Frozen concatenation,0.8762,Interim presentation slide 13
