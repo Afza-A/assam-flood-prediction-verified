@@ -1,0 +1,7 @@
+
+Dataset,Source,Acquisition_or_Date_Range,Resolution,CRS,Spatial_Coverage,Quality_Status,Limitations
+Sentinel-1 SAR VV,Sentinel-1,2021-06-21;2021-06-23;2021-06-28;2021-07-03,100x100 pixels; approximately 0.0001 degrees,EPSG:4326,"92.675 to 92.685 E; 26.335 to 26.345 N","21 June and 3 July fully valid; 28 June partially valid; 23 June invalid","Original processing provenance of all dates needs confirmation"
+IMD Rainfall,IMD RF25,2021-06-24 to 2021-07-03,0.25 degrees,Geographic,"Nearest grid point 92.75 E; 26.25 N","10 daily records; no missing values in extracted CSV","Nearest grid point approximately 12.21 km from SAR centre"
+SRTM DEM,USGS SRTM 1 Arc-Second Global,Tile N26E092,Approximately 30 metres,EPSG:4326,"92.675 to 92.685 E; 26.335 to 26.345 N","Original DEM valid; 1296 valid pixels in inspected footprint","Resampled to SAR grid; native terrain detail remains approximately 30 metres"
+Aligned SRTM DEM,Derived from USGS SRTM,Aligned to 2021-07-03 SAR grid,100x100 output grid,EPSG:4326,"Same grid as Sentinel-1 SAR","10000 valid pixels; exact grid verification passed","Resampling does not increase native DEM detail"
+Real flood reference,NRSC historical flood products,2021,Not verified,Not verified,"Nagaon footprint coverage not established","Not acquired as an aligned reference mask","No real flood accuracy evaluation possible yet"
