@@ -1,0 +1,9 @@
+﻿File_Name,Modality,Phase,GEE_Collection_ID,Date_Range,Bands,Native_Resolution,Export_Resolution,CRS
+Reference_Mask_bihar_Kosi region.tif,Independent Flood Reference Mask,Peak-Flood (Derived),COPERNICUS/S1_GRD + JRC/GSW1_4/GlobalSurfaceWater,2020-06-11 to 2020-06-20,1 (Binary 0/1),10 m / 30 m,30 m,EPSG:32645
+SAR_Pre-flood_bihar_Kosi region.tif,Sentinel-1 SAR VV Backscatter,Pre-Flood,COPERNICUS/S1_GRD,2020-06-01 to 2020-06-10,1 (Mean VV dB),10 m,30 m,EPSG:32645
+SAR_Peak-flood_bihar_Kosi region.tif,Sentinel-1 SAR VV Backscatter,Peak-Flood,COPERNICUS/S1_GRD,2020-06-11 to 2020-06-20,1 (Min VV dB),10 m,30 m,EPSG:32645
+SAR_Post-flood_bihar_Kosi region.tif,Sentinel-1 SAR VV Backscatter,Post-Flood,COPERNICUS/S1_GRD,2020-06-21 to 2020-06-30,1 (Mean VV dB),10 m,30 m,EPSG:32645
+DEM_bihar_Kosi region.tif,Static Digital Elevation Model,Static Reference,USGS/SRTMGL1_003,Static (SRTMGL1),1 (Elevation m),30 m,30 m,EPSG:32645
+Rainfall_bihar_Kosi region(1-10).tif,CHIRPS Daily Precipitation,Pre-Flood (Days 1-10),UCSB-CHG/CHIRPS/DAILY,2020-06-01 to 2020-06-10,10 (Daily mm/day),~5566 m (0.05 deg),30 m,EPSG:32645
+Rainfall_bihar_Kosi region(11-20).tif,CHIRPS Daily Precipitation,Peak-Flood (Days 11-20),UCSB-CHG/CHIRPS/DAILY,2020-06-11 to 2020-06-20,10 (Daily mm/day),~5566 m (0.05 deg),30 m,EPSG:32645
+Rainfall_bihar_Kosi region(21-30).tif,CHIRPS Daily Precipitation,Post-Flood (Days 21-30),UCSB-CHG/CHIRPS/DAILY,2020-06-21 to 2020-06-30,10 (Daily mm/day),~5566 m (0.05 deg),30 m,EPSG:32645
