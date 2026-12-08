@@ -1,0 +1,5 @@
+experiment,best_epoch,best_val_dice,checkpoint
+combined_bce_dice,1,0.8600692440841603,E:\masters document list\flood predection\stage9\experimental_checkpoints\combined_bce_dice_best.pth
+weighted_bce,1,0.8577864544212979,E:\masters document list\flood predection\stage9\experimental_checkpoints\weighted_bce_best.pth
+dice,2,0.8616225546592899,E:\masters document list\flood predection\stage9\experimental_checkpoints\dice_best.pth
+combined_weighted_bce_dice,2,0.8604513064120243,E:\masters document list\flood predection\stage9\experimental_checkpoints\combined_weighted_bce_dice_best.pth
