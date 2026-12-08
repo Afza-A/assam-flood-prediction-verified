@@ -1,0 +1,373 @@
+=================================================================
+STAGE 8 - MASK AND RAINFALL INVESTIGATION
+=================================================================
+
+1. REFERENCE FLOOD MASK INVESTIGATION
+
+File: Reference_Mask_bihar_Kosi region.tif
+Dimensions: 333 x 333
+Declared NoData: 0.0
+Data type: uint8
+
+Raw pixel value counts:
+Value 0: 110576 pixels
+Value 1: 313 pixels
+
+Raster validity mask:
+Valid pixels: 313
+Invalid/NoData pixels: 110576
+
+Zero and one interpretation:
+Zero-valued pixels: 110576
+One-valued pixels: 313
+Zero pixels marked valid: 0
+Zero pixels marked NoData: 110576
+
+IMPORTANT: The declared NoData value and the actual pixel validity mask must be considered when interpreting the flood labels.
+
+
+2. PROCESSED MASK INVESTIGATION
+Processed mask shape: (330, 330)
+Value 0.0: 108588 pixels
+Value 1.0: 312 pixels
+Flood pixel count (value 1): 312
+Non-flood pixel count (value 0): 108588
+
+
+3. RAINFALL RASTER METADATA INVESTIGATION
+
+--- Rainfall_bihar_Kosi region(1-10).tif ---
+Number of bands: 10
+Dimensions: 333 x 333
+CRS: EPSG:32645
+NoData: -inf
+
+Dataset metadata:
+{'TIFFTAG_XRESOLUTION': '1', 'TIFFTAG_YRESOLUTION': '1', 'TIFFTAG_RESOLUTIONUNIT': '1 (unitless)', 'AREA_OR_POINT': 'Area'}
+
+Band 1 metadata:
+{}
+Minimum: 0.710234
+Maximum: 0.903588
+Mean: 0.778646
+Standard deviation: 0.060110
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 2 metadata:
+{}
+Minimum: 0.000000
+Maximum: 0.000000
+Mean: 0.000000
+Standard deviation: 0.000000
+Zero-valued valid pixels: 110889
+Total valid pixels: 110889
+WARNING: ENTIRE BAND IS ZERO.
+
+Band 3 metadata:
+{}
+Minimum: 0.798859
+Maximum: 1.108428
+Mean: 0.906705
+Standard deviation: 0.083928
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 4 metadata:
+{}
+Minimum: 2.783850
+Maximum: 5.030915
+Mean: 3.619937
+Standard deviation: 0.598095
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 5 metadata:
+{}
+Minimum: 41.395458
+Maximum: 50.421799
+Mean: 44.307045
+Standard deviation: 3.167831
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 6 metadata:
+{}
+Minimum: 0.000000
+Maximum: 0.000000
+Mean: 0.000000
+Standard deviation: 0.000000
+Zero-valued valid pixels: 110889
+Total valid pixels: 110889
+WARNING: ENTIRE BAND IS ZERO.
+
+Band 7 metadata:
+{}
+Minimum: 0.000000
+Maximum: 0.000000
+Mean: 0.000000
+Standard deviation: 0.000000
+Zero-valued valid pixels: 110889
+Total valid pixels: 110889
+WARNING: ENTIRE BAND IS ZERO.
+
+Band 8 metadata:
+{}
+Minimum: 0.000000
+Maximum: 0.000000
+Mean: 0.000000
+Standard deviation: 0.000000
+Zero-valued valid pixels: 110889
+Total valid pixels: 110889
+WARNING: ENTIRE BAND IS ZERO.
+
+Band 9 metadata:
+{}
+Minimum: 0.000000
+Maximum: 0.000000
+Mean: 0.000000
+Standard deviation: 0.000000
+Zero-valued valid pixels: 110889
+Total valid pixels: 110889
+WARNING: ENTIRE BAND IS ZERO.
+
+Band 10 metadata:
+{}
+Minimum: 0.000000
+Maximum: 0.000000
+Mean: 0.000000
+Standard deviation: 0.000000
+Zero-valued valid pixels: 110889
+Total valid pixels: 110889
+WARNING: ENTIRE BAND IS ZERO.
+
+--- Rainfall_bihar_Kosi region(11-20).tif ---
+Number of bands: 10
+Dimensions: 333 x 333
+CRS: EPSG:32645
+NoData: -inf
+
+Dataset metadata:
+{'TIFFTAG_XRESOLUTION': '1', 'TIFFTAG_YRESOLUTION': '1', 'TIFFTAG_RESOLUTIONUNIT': '1 (unitless)', 'AREA_OR_POINT': 'Area'}
+
+Band 1 metadata:
+{}
+Minimum: 0.152317
+Maximum: 0.192134
+Mean: 0.173400
+Standard deviation: 0.013233
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 2 metadata:
+{}
+Minimum: 2.813597
+Maximum: 2.990849
+Mean: 2.878222
+Standard deviation: 0.061579
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 3 metadata:
+{}
+Minimum: 5.834451
+Maximum: 6.659746
+Mean: 6.135364
+Standard deviation: 0.288280
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 4 metadata:
+{}
+Minimum: 6.407996
+Maximum: 6.943156
+Mean: 6.680940
+Standard deviation: 0.188838
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 5 metadata:
+{}
+Minimum: 39.738914
+Maximum: 47.132286
+Mean: 43.882061
+Standard deviation: 2.799519
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 6 metadata:
+{}
+Minimum: 0.000000
+Maximum: 0.000000
+Mean: 0.000000
+Standard deviation: 0.000000
+Zero-valued valid pixels: 110889
+Total valid pixels: 110889
+WARNING: ENTIRE BAND IS ZERO.
+
+Band 7 metadata:
+{}
+Minimum: 0.000000
+Maximum: 23.063192
+Mean: 10.872665
+Standard deviation: 10.918873
+Zero-valued valid pixels: 55611
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 8 metadata:
+{}
+Minimum: 21.111284
+Maximum: 39.617580
+Mean: 28.652552
+Standard deviation: 7.218324
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 9 metadata:
+{}
+Minimum: 21.111284
+Maximum: 39.617580
+Mean: 28.652552
+Standard deviation: 7.218324
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 10 metadata:
+{}
+Minimum: 0.000000
+Maximum: 0.000000
+Mean: 0.000000
+Standard deviation: 0.000000
+Zero-valued valid pixels: 110889
+Total valid pixels: 110889
+WARNING: ENTIRE BAND IS ZERO.
+
+--- Rainfall_bihar_Kosi region(21-30).tif ---
+Number of bands: 10
+Dimensions: 333 x 333
+CRS: EPSG:32645
+NoData: -inf
+
+Dataset metadata:
+{'TIFFTAG_XRESOLUTION': '1', 'TIFFTAG_YRESOLUTION': '1', 'TIFFTAG_RESOLUTIONUNIT': '1 (unitless)', 'AREA_OR_POINT': 'Area'}
+
+Band 1 metadata:
+{}
+Minimum: 0.000000
+Maximum: 0.000000
+Mean: 0.000000
+Standard deviation: 0.000000
+Zero-valued valid pixels: 110889
+Total valid pixels: 110889
+WARNING: ENTIRE BAND IS ZERO.
+
+Band 2 metadata:
+{}
+Minimum: 0.000000
+Maximum: 15.074487
+Mean: 10.179689
+Standard deviation: 5.270325
+Zero-valued valid pixels: 21978
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 3 metadata:
+{}
+Minimum: 0.000000
+Maximum: 20.120012
+Mean: 3.011950
+Standard deviation: 7.178346
+Zero-valued valid pixels: 94289
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 4 metadata:
+{}
+Minimum: 10.060006
+Maximum: 16.395823
+Mean: 13.038361
+Standard deviation: 1.844332
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 5 metadata:
+{}
+Minimum: 40.240025
+Maximum: 65.583290
+Mean: 53.392178
+Standard deviation: 7.913424
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 6 metadata:
+{}
+Minimum: 12.176812
+Maximum: 23.148453
+Mean: 14.834732
+Standard deviation: 2.965405
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 7 metadata:
+{}
+Minimum: 31.803782
+Maximum: 43.965633
+Mean: 38.693043
+Standard deviation: 3.997242
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 8 metadata:
+{}
+Minimum: 11.574226
+Maximum: 15.901891
+Mean: 13.691182
+Standard deviation: 1.306642
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+Band 9 metadata:
+{}
+Minimum: 0.000000
+Maximum: 0.000000
+Mean: 0.000000
+Standard deviation: 0.000000
+Zero-valued valid pixels: 110889
+Total valid pixels: 110889
+WARNING: ENTIRE BAND IS ZERO.
+
+Band 10 metadata:
+{}
+Minimum: 11.574226
+Maximum: 15.901891
+Mean: 13.691182
+Standard deviation: 1.306642
+Zero-valued valid pixels: 0
+Total valid pixels: 110889
+Band contains non-zero observations.
+
+
+4. INVESTIGATION SUMMARY
+The mask investigation distinguishes zero-valued pixels from pixels actually marked invalid by the raster.
+The rainfall investigation checks metadata and valid pixel values. Exact dates and chronological order still require source acquisition records if they are not stored in metadata.
+
+=================================================================
+INVESTIGATION COMPLETED
+=================================================================

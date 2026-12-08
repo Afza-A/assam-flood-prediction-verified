@@ -1,0 +1,727 @@
+KOSI ORIGINAL PREPROCESSING SEARCH
+===========================================================================
+Project: C:\Aditi\assam-flood-prediction-verified-main\assam-flood-prediction-verified-main
+
+
+===========================================================================
+FILE: check_stage7_reference.py
+===========================================================================
+
+--- Around line 24 ---
+  20: 
+  21: print("REFERENCE MASK CHECK")
+  22: print("File:", path)
+  23: 
+  24: with rasterio.open(path) as src:
+  25:     print("NoData metadata:", src.nodata)
+  26: 
+  27:     # Read without masking NoData values
+  28:     arr = src.read(1, masked=False)
+
+--- Around line 43 ---
+  39: # Compare with existing processed arrays
+  40: proc = os.path.join(root, "processed")
+  41: 
+  42: for filename in [
+  43:     "kosi_mask_raw_330.npy",
+  44:     "kosi_mask_patches.npy"
+  45: ]:
+  46:     file_path = os.path.join(proc, filename)
+  47: 
+
+===========================================================================
+FILE: inspect_stage7_arrays.py
+===========================================================================
+
+--- Around line 16 ---
+  12: for filename in sorted(os.listdir(folder)):
+  13:     if filename.endswith(".npy"):
+  14:         path = os.path.join(folder, filename)
+  15: 
+  16:         arr = np.load(path, mmap_mode="r")
+  17: 
+  18:         print(f"\nFile: {filename}")
+  19:         print("Shape:", arr.shape)
+  20:         print("Data type:", arr.dtype)
+
+===========================================================================
+FILE: inspect_stage7_geotiffs.py
+===========================================================================
+
+--- Around line 20 ---
+  16: print("\nSTAGE 7 RAW GEOTIFF INSPECTION")
+  17: print("=" * 75)
+  18: 
+  19: for path in sorted(files):
+  20:     with rasterio.open(path) as src:
+  21:         print("\nFILE:", os.path.basename(path))
+  22:         print("Shape:", (src.height, src.width))
+  23:         print("Bands:", src.count)
+  24:         print("CRS:", src.crs)
+
+===========================================================================
+FILE: stage7_audit.py
+===========================================================================
+
+--- Around line 10 ---
+   6: PROC = os.path.join(BASE, "processed")
+   7: FROZEN = "frozen_model"
+   8: 
+   9: files = {
+  10:     "sar": "kosi_sar_patches.npy",
+  11:     "dem": "kosi_dem_patches.npy",
+  12:     "rainfall": "kosi_rain_patches.npy",
+  13:     "mask": "kosi_mask_patches.npy",
+  14:     "raw_mask": "kosi_mask_raw_330.npy",
+
+--- Around line 38 ---
+  34: 
+  35:     if not os.path.exists(path):
+  36:         raise FileNotFoundError(f"Missing file: {path}")
+  37: 
+  38:     arr = np.load(path)
+  39:     arrays[name] = arr
+  40: 
+  41:     print(f"\n{name.upper()}: {filename}")
+  42:     print("Shape:", arr.shape)
+
+===========================================================================
+FILE: stage7_verify_preprocessing.py
+===========================================================================
+
+--- Around line 12 ---
+   8: # --------------------------------------------------
+   9: BASE = "stage7"
+  10: PROC = os.path.join(BASE, "processed")
+  11: 
+  12: SAR_ARRAY = os.path.join(PROC, "kosi_sar_patches.npy")
+  13: DEM_ARRAY = os.path.join(PROC, "kosi_dem_patches.npy")
+  14: RAIN_ARRAY = os.path.join(PROC, "kosi_rain_patches.npy")
+  15: RAW_SAR_ARRAY = os.path.join(PROC, "kosi_sar_raw_330.npy")
+  16: 
+
+--- Around line 42 ---
+  38:     return matches[0]
+  39: 
+  40: 
+  41: def read_raster(path):
+  42:     with rasterio.open(path) as src:
+  43:         data = src.read().astype(np.float32)
+  44:         nodata = src.nodata
+  45: 
+  46:     if not np.isfinite(data).all():
+
+--- Around line 51 ---
+  47:         raise ValueError(f"Non-finite values found in {path}")
+  48: 
+  49:     if nodata is not None and np.any(data == nodata):
+  50:         raise ValueError(
+  51:             f"NoData value {nodata} found in {path}. "
+  52:             "Stopping rather than silently changing the data."
+  53:         )
+  54: 
+  55:     return data
+
+--- Around line 114 ---
+ 110: print("DEM:", dem_path)
+ 111: print("Rainfall:", rain_path)
+ 112: 
+ 113: # Load existing arrays
+ 114: existing_sar = np.load(SAR_ARRAY)
+ 115: existing_dem = np.load(DEM_ARRAY)
+ 116: existing_rain = np.load(RAIN_ARRAY)
+ 117: existing_raw_sar = np.load(RAW_SAR_ARRAY)
+ 118: 
+
+===========================================================================
+FILE: stage7\stage7_alignment_check.py
+===========================================================================
+
+--- Around line 12 ---
+   8: # Find the four rasters used for evaluation
+   9: patterns = {
+  10:     "SAR": "SAR_Pre-flood*.tif",
+  11:     "DEM": "DEM_bihar*.tif",
+  12:     "Rainfall": "Rainfall_bihar_Kosi region(1-10).tif",
+  13:     "Reference Mask": "Reference_Mask_bihar*.tif"
+  14: }
+  15: 
+  16: print("\nSTAGE 7 ALIGNMENT VERIFICATION")
+
+--- Around line 53 ---
+  49: print("CHECKING RASTER ALIGNMENT")
+  50: print("=" * 65)
+  51: 
+  52: for name, path in selected_files.items():
+  53:     with rasterio.open(path) as src:
+  54:         details = {
+  55:             "crs": src.crs,
+  56:             "transform": src.transform,
+  57:             "shape": (src.height, src.width),
+
+===========================================================================
+FILE: stage7\stage7_evaluation.py
+===========================================================================
+
+--- Around line 57 ---
+  53: # 3. LOAD PREPROCESSED ARRAYS
+  54: # --------------------------------------------------
+  55: 
+  56: sar = torch.tensor(
+  57:     np.load(os.path.join(PROC_DIR, "kosi_sar_patches.npy")),
+  58:     dtype=torch.float32
+  59: )
+  60: 
+  61: dem = torch.tensor(
+
+--- Around line 67 ---
+  63:     dtype=torch.float32
+  64: )
+  65: 
+  66: rain = torch.tensor(
+  67:     np.load(os.path.join(PROC_DIR, "kosi_rain_patches.npy")),
+  68:     dtype=torch.float32
+  69: )
+  70: 
+  71: mask = torch.tensor(
+
+--- Around line 346 ---
+ 342: pred_map = stitch_grid(
+ 343:     preds_tensor.numpy()[:, 0]
+ 344: )
+ 345: 
+ 346: true_map = np.load(
+ 347:     os.path.join(PROC_DIR, "kosi_mask_raw_330.npy")
+ 348: )
+ 349: 
+ 350: sar_vis = np.load(
+
+--- Around line 497 ---
+ 493: # --------------------------------------------------
+ 494: # 13. SAVE PREDICTION ARRAYS
+ 495: # --------------------------------------------------
+ 496: 
+ 497: np.save(
+ 498:     os.path.join(
+ 499:         MAP_DIR,
+ 500:         "kosi_predicted_probabilities.npy"
+ 501:     ),
+
+===========================================================================
+FILE: stage7\stage7_evaluation_adapted.py
+===========================================================================
+
+--- Around line 20 ---
+  16: 
+  17: PROC_DIR = os.path.join("stage7", "processed")
+  18: MAP_DIR = os.path.join("stage7", "stage7_prediction_maps")
+  19: 
+  20: sar_raw = np.load(os.path.join(PROC_DIR, "kosi_sar_raw_330.npy"))
+  21: mask_raw = np.load(os.path.join(PROC_DIR, "kosi_mask_raw_330.npy"))
+  22: 
+  23: def find_tif(name):
+  24:     return glob.glob(os.path.join("stage7", "**", name), recursive=True)[0]
+
+===========================================================================
+FILE: stage7\stage7_preprocessing.py
+===========================================================================
+
+--- Around line 33 ---
+  29:     else:
+  30:         THRESHOLD = float(next(v for v in thresh_cfg.values() if isinstance(v, (int, float))))
+  31: 
+  32: # 2. Load preprocessed Kosi tensors
+  33: sar = torch.tensor(np.load(os.path.join(PROC_DIR, "kosi_sar_patches.npy")), dtype=torch.float32)
+  34: dem = torch.tensor(np.load(os.path.join(PROC_DIR, "kosi_dem_patches.npy")), dtype=torch.float32)
+  35: rain = torch.tensor(np.load(os.path.join(PROC_DIR, "kosi_rain_patches.npy")), dtype=torch.float32)
+  36: mask = torch.tensor(np.load(os.path.join(PROC_DIR, "kosi_mask_patches.npy")), dtype=torch.float32)
+  37: 
+
+--- Around line 103 ---
+  99:     return grid.transpose(0, 2, 1, 3).reshape(n_rows * p, n_cols * p)
+ 100: 
+ 101: prob_map = stitch_grid(probs_tensor.numpy()[:, 0])
+ 102: pred_map = stitch_grid(preds_tensor.numpy()[:, 0])
+ 103: true_map = np.load(os.path.join(PROC_DIR, "kosi_mask_raw_330.npy"))
+ 104: sar_vis = np.load(os.path.join(PROC_DIR, "kosi_sar_raw_330.npy"))
+ 105: 
+ 106: err_map = np.zeros_like(true_map, dtype=np.uint8)
+ 107: err_map[(pred_map == 1) & (true_map == 1)] = 1
+
+--- Around line 138 ---
+ 134: out_png = os.path.join(MAP_DIR, "kosi_june2020_direct_transfer_comparison.png")
+ 135: plt.savefig(out_png, dpi=200)
+ 136: plt.close()
+ 137: 
+ 138: np.save(os.path.join(MAP_DIR, "kosi_predicted_probabilities.npy"), prob_map)
+ 139: np.save(os.path.join(MAP_DIR, "kosi_predicted_binary_mask.npy"), pred_map)
+ 140: print(f"\nSaved metrics to: {metrics_csv}")
+ 141: print(f"Saved maps to   : {out_png}")
+
+===========================================================================
+FILE: stage8\check_input_data.py
+===========================================================================
+
+--- Around line 32 ---
+  28: # 1. INSPECT KOSI NUMPY ARRAYS
+  29: # ------------------------------------------------------------
+  30: 
+  31: array_files = [
+  32:     "kosi_sar_patches.npy",
+  33:     "kosi_dem_patches.npy",
+  34:     "kosi_rain_patches.npy",
+  35:     "kosi_mask_patches.npy",
+  36:     "kosi_sar_raw_330.npy",
+
+--- Around line 51 ---
+  47:     if not path.exists():
+  48:         log("WARNING: File not found.")
+  49:         continue
+  50: 
+  51:     arr = np.load(path, mmap_mode="r")
+  52: 
+  53:     log(f"Shape: {arr.shape}")
+  54:     log(f"Data type: {arr.dtype}")
+  55:     log(f"NaN count: {np.isnan(arr).sum()}")
+
+--- Around line 92 ---
+  88: for path in tif_files:
+  89:     log(f"\n--- {path.name} ---")
+  90: 
+  91:     try:
+  92:         with rasterio.open(path) as src:
+  93:             log(f"Dimensions: {src.width} x {src.height}")
+  94:             log(f"Bands: {src.count}")
+  95:             log(f"CRS: {src.crs}")
+  96:             log(f"Resolution: {src.res}")
+
+--- Around line 109 ---
+ 105:                 "Bands": src.count,
+ 106:                 "CRS": str(src.crs),
+ 107:                 "Resolution": str(src.res),
+ 108:                 "Transform": str(src.transform),
+ 109:                 "NoData": src.nodata
+ 110:             })
+ 111: 
+ 112:             for band in range(1, src.count + 1):
+ 113:                 data = src.read(band, masked=True)
+
+--- Around line 222 ---
+ 218: 
+ 219: if rainfall_files:
+ 220:     for path in rainfall_files:
+ 221:         try:
+ 222:             with rasterio.open(path) as src:
+ 223:                 log(f"{path.name}: {src.count} bands")
+ 224:         except Exception as e:
+ 225:             log(f"{path.name}: ERROR - {e}")
+ 226: else:
+
+===========================================================================
+FILE: stage8\check_raster_metadata.py
+===========================================================================
+
+--- Around line 43 ---
+  39: else:
+  40:     for path in mask_files:
+  41:         log(f"\nFile: {path.name}")
+  42: 
+  43:         with rasterio.open(path) as src:
+  44:             data = src.read(1)
+  45:             mask = src.read_masks(1)
+  46: 
+  47:             log(f"Dimensions: {src.width} x {src.height}")
+
+--- Around line 60 ---
+  56:                 log(f"Value {value}: {count} pixels")
+  57: 
+  58:             log("\nRaster validity mask:")
+  59:             log(f"Valid pixels: {np.count_nonzero(mask)}")
+  60:             log(f"Invalid/NoData pixels: {np.count_nonzero(mask == 0)}")
+  61: 
+  62:             log("\nZero and one interpretation:")
+  63:             log(f"Zero-valued pixels: {np.count_nonzero(data == 0)}")
+  64:             log(f"One-valued pixels: {np.count_nonzero(data == 1)}")
+
+--- Around line 70 ---
+  66:             zero_valid = np.count_nonzero((data == 0) & (mask > 0))
+  67:             zero_invalid = np.count_nonzero((data == 0) & (mask == 0))
+  68: 
+  69:             log(f"Zero pixels marked valid: {zero_valid}")
+  70:             log(f"Zero pixels marked NoData: {zero_invalid}")
+  71: 
+  72:             log(
+  73:                 "\nIMPORTANT: The declared NoData value and the actual "
+  74:                 "pixel validity mask must be considered when interpreting "
+
+--- Around line 85 ---
+  81: 
+  82: log("\n\n2. PROCESSED MASK INVESTIGATION")
+  83: 
+  84: processed = STAGE7 / "processed"
+  85: processed_mask = processed / "kosi_mask_raw_330.npy"
+  86: 
+  87: if processed_mask.exists():
+  88:     arr = np.load(processed_mask)
+  89: 
+
+--- Around line 114 ---
+ 110: else:
+ 111:     for path in sorted(rain_files):
+ 112:         log(f"\n--- {path.name} ---")
+ 113: 
+ 114:         with rasterio.open(path) as src:
+ 115:             log(f"Number of bands: {src.count}")
+ 116:             log(f"Dimensions: {src.width} x {src.height}")
+ 117:             log(f"CRS: {src.crs}")
+ 118:             log(f"NoData: {src.nodata}")
+
+===========================================================================
+FILE: stage8\compare_dataset_statistics.py
+===========================================================================
+
+--- Around line 126 ---
+ 122: # --------------------------------------------------
+ 123: # 3. LOAD KOSI PROCESSED ARRAYS
+ 124: # --------------------------------------------------
+ 125: 
+ 126: kosi_sar = np.load(STAGE7_DIR / "kosi_sar_patches.npy")
+ 127: kosi_dem = np.load(STAGE7_DIR / "kosi_dem_patches.npy")
+ 128: kosi_rain = np.load(STAGE7_DIR / "kosi_rain_patches.npy")
+ 129: kosi_mask = np.load(STAGE7_DIR / "kosi_mask_patches.npy")
+ 130: 
+
+===========================================================================
+FILE: stage8\inspect_kosi_arrays.py
+===========================================================================
+
+--- Around line 7 ---
+   3: 
+   4: folder = "stage7/processed"
+   5: 
+   6: files = [
+   7:     "kosi_sar_patches.npy",
+   8:     "kosi_dem_patches.npy",
+   9:     "kosi_rain_patches.npy",
+  10:     "kosi_mask_patches.npy",
+  11:     "kosi_sar_raw_330.npy",
+
+--- Around line 21 ---
+  17: for filename in files:
+  18:     path = os.path.join(folder, filename)
+  19: 
+  20:     if os.path.exists(path):
+  21:         arr = np.load(path, mmap_mode="r")
+  22: 
+  23:         print(f"\nFile: {filename}")
+  24:         print("Shape:", arr.shape)
+  25:         print("Data type:", arr.dtype)
+
+===========================================================================
+FILE: stage8\person1_dataset_audit.py
+===========================================================================
+
+--- Around line 9 ---
+   5: BASE_DIR = "stage7"
+   6: PROC_DIR = os.path.join(BASE_DIR, "processed")
+   7: 
+   8: files = {
+   9:     "SAR": "kosi_sar_patches.npy",
+  10:     "DEM": "kosi_dem_patches.npy",
+  11:     "Rainfall": "kosi_rain_patches.npy",
+  12:     "Mask": "kosi_mask_patches.npy"
+  13: }
+
+--- Around line 25 ---
+  21:     if not os.path.exists(path):
+  22:         print(f"\n{name}: FILE NOT FOUND")
+  23:         continue
+  24: 
+  25:     data = np.load(path)
+  26: 
+  27:     print(f"\n--- {name} ---")
+  28:     print("Shape:", data.shape)
+  29:     print("Minimum:", np.min(data))
+
+--- Around line 42 ---
+  38: # ==========================================
+  39: # FLOOD CLASS DISTRIBUTION ANALYSIS
+  40: # ==========================================
+  41: 
+  42: mask_path = os.path.join(PROC_DIR, "kosi_mask_patches.npy")
+  43: mask = np.load(mask_path)
+  44: 
+  45: total_pixels = mask.size
+  46: 
+
+--- Around line 89 ---
+  85: # ==========================================
+  86: 
+  87: raw_mask_path = os.path.join(
+  88:     PROC_DIR,
+  89:     "kosi_mask_raw_330.npy"
+  90: )
+  91: 
+  92: raw_mask = np.load(raw_mask_path)
+  93: 
+
+===========================================================================
+FILE: stage8\trace_preprocessing.py
+===========================================================================
+
+--- Around line 13 ---
+   9:     "reference_mask",
+  10:     "kosi_mask",
+  11:     "mask_raw",
+  12:     "mask_patches",
+  13:     "np.save",
+  14:     "np.load",
+  15:     "rainfall",
+  16:     "Rainfall",
+  17:     "read_masks",
+
+===========================================================================
+FILE: stage6\scripts\align_jrc_to_sar.py
+===========================================================================
+
+--- Around line 24 ---
+  20:     "nagaon_jrc_aligned.tif"
+  21: )
+  22: 
+  23: # Read reference SAR grid
+  24: with rasterio.open(sar_path) as sar:
+  25:     target_crs = sar.crs
+  26:     target_transform = sar.transform
+  27:     target_width = sar.width
+  28:     target_height = sar.height
+
+--- Around line 51 ---
+  47:             source=rasterio.band(jrc, band_index),
+  48:             destination=output[band_index - 1],
+  49:             src_transform=jrc.transform,
+  50:             src_crs=jrc.crs,
+  51:             src_nodata=jrc.nodata,
+  52:             dst_transform=target_transform,
+  53:             dst_crs=target_crs,
+  54:             dst_nodata=-9999,
+  55:             resampling=Resampling.nearest
+
+--- Around line 66 ---
+  62:         "count": 4,
+  63:         "dtype": "float32",
+  64:         "crs": target_crs,
+  65:         "transform": target_transform,
+  66:         "nodata": -9999,
+  67:         "compress": "lzw"
+  68:     }
+  69: 
+  70:     with rasterio.open(output_path, "w", **profile) as dst:
+
+--- Around line 87 ---
+  83: print("\nJRC alignment completed.")
+  84: print("Saved:", output_path)
+  85: 
+  86: # Verify output
+  87: with rasterio.open(output_path) as result:
+  88:     print("\nVerification:")
+  89:     print("Dimensions:", result.width, "x", result.height)
+  90:     print("CRS:", result.crs)
+  91:     print("Bands:", result.count)
+
+===========================================================================
+FILE: stage6\scripts\create_flood_candidate.py
+===========================================================================
+
+--- Around line 15 ---
+  11: 
+  12: out_dir = "stage6/processed"
+  13: os.makedirs(out_dir, exist_ok=True)
+  14: 
+  15: with rasterio.open(pre_path) as src:
+  16:     pre_vv = src.read(1)
+  17:     pre_vh = src.read(2)
+  18:     pre_valid = src.read(3) > 0
+  19:     profile = src.profile.copy()
+
+--- Around line 30 ---
+  26:     event_vv = src.read(1)
+  27:     event_vh = src.read(2)
+  28:     event_valid = src.read(3) > 0
+  29: 
+  30: with rasterio.open(jrc_path) as src:
+  31:     if src.transform != transform or src.crs != crs:
+  32:         raise ValueError("JRC grid does not match Sentinel-1")
+  33:     occurrence = src.read(1)
+  34:     max_extent = src.read(4)
+
+--- Around line 60 ---
+  56: profile.update(
+  57:     driver="GTiff",
+  58:     count=1,
+  59:     dtype="uint8",
+  60:     nodata=255,
+  61:     compress="lzw"
+  62: )
+  63: 
+  64: output = np.full(pre_vv.shape, 255, dtype=np.uint8)
+
+--- Around line 69 ---
+  65: output[valid] = candidate_excluding_historical[valid].astype(np.uint8)
+  66: 
+  67: out_tif = f"{out_dir}/nagaon_flood_candidate_20210703.tif"
+  68: 
+  69: with rasterio.open(out_tif, "w", **profile) as dst:
+  70:     dst.write(output, 1)
+  71:     dst.set_band_description(1, "Exploratory flood-change candidate")
+  72: 
+  73: plt.figure(figsize=(7, 6))
+
+===========================================================================
+FILE: stage6\scripts\inspect_nagaon_data.py
+===========================================================================
+
+--- Around line 129 ---
+ 125:     for file_path in files:
+ 126:         print("\nFile:", file_path.name)
+ 127: 
+ 128:         try:
+ 129:             with rasterio.open(file_path) as src:
+ 130:                 print("  Size:", src.width, "x", src.height)
+ 131:                 print("  Bands:", src.count)
+ 132:                 print("  CRS:", src.crs)
+ 133:                 print("  Bounds:", src.bounds)
+
+===========================================================================
+FILE: stage6\scripts\inspect_srtm_dem.py
+===========================================================================
+
+--- Around line 32 ---
+  28:         print("ERROR: DEM file not found:")
+  29:         print(DEM_FILE)
+  30:         return
+  31: 
+  32:     with rasterio.open(DEM_FILE) as src:
+  33:         print("\n1. DEM FILE INFORMATION")
+  34:         print("Filename:", DEM_FILE.name)
+  35:         print("Dimensions:", src.width, "x", src.height)
+  36:         print("Bands:", src.count)
+
+--- Around line 41 ---
+  37:         print("CRS:", src.crs)
+  38:         print("Bounds:", src.bounds)
+  39:         print("Resolution:", src.res)
+  40:         print("Data type:", src.dtypes)
+  41:         print("NoData value:", src.nodata)
+  42: 
+  43:         if src.count < 1:
+  44:             print("ERROR: No raster band found.")
+  45:             return
+
+===========================================================================
+FILE: stage6\scripts\stage6_alignment_check.py
+===========================================================================
+
+--- Around line 36 ---
+  32: print("\n1. RAINFALL LOCATION")
+  33: print("Longitude:", rain_lon)
+  34: print("Latitude:", rain_lat)
+  35: 
+  36: with rasterio.open(sar_file) as src:
+  37:     bounds = src.bounds
+  38: 
+  39:     print("\n2. SENTINEL-1 SAR COVERAGE")
+  40:     print("CRS:", src.crs)
+
+===========================================================================
+FILE: stage6\scripts\stage6_final_validation.py
+===========================================================================
+
+--- Around line 44 ---
+  40: dem_path = FILES["Aligned SRTM DEM"]
+  41: rain_path = FILES["Rainfall CSV"]
+  42: 
+  43: if sar_path.exists() and dem_path.exists():
+  44:     with rasterio.open(sar_path) as sar, rasterio.open(dem_path) as dem:
+  45:         same_grid = (
+  46:             sar.width == dem.width
+  47:             and sar.height == dem.height
+  48:             and sar.crs == dem.crs
+
+===========================================================================
+FILE: stage6\scripts\stage6_preprocessing.py
+===========================================================================
+
+--- Around line 38 ---
+  34:         raise FileNotFoundError(f"SAR file not found: {SAR_FILE}")
+  35: 
+  36:     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+  37: 
+  38:     with rasterio.open(SAR_FILE) as sar:
+  39:         reference_crs = sar.crs
+  40:         reference_transform = sar.transform
+  41:         width = sar.width
+  42:         height = sar.height
+
+--- Around line 61 ---
+  57:         )
+  58: 
+  59:         print("Valid SAR pixels:", int(sar_valid.sum()))
+  60: 
+  61:         with rasterio.open(DEM_FILE) as dem:
+  62:             print("\n2. SOURCE SRTM DEM")
+  63:             print("CRS:", dem.crs)
+  64:             print("Resolution:", dem.res)
+  65:             print("NoData:", dem.nodata)
+
+--- Around line 81 ---
+  77:                 source=rasterio.band(dem, 1),
+  78:                 destination=destination,
+  79:                 src_transform=dem.transform,
+  80:                 src_crs=dem.crs,
+  81:                 src_nodata=dem.nodata,
+  82:                 dst_transform=reference_transform,
+  83:                 dst_crs=reference_crs,
+  84:                 dst_nodata=-9999.0,
+  85:                 resampling=Resampling.bilinear
+
+--- Around line 111 ---
+ 107:             "count": 1,
+ 108:             "dtype": "float32",
+ 109:             "crs": reference_crs,
+ 110:             "transform": reference_transform,
+ 111:             "nodata": -9999.0,
+ 112:             "compress": "lzw"
+ 113:         }
+ 114: 
+ 115:         with rasterio.open(OUTPUT_FILE, "w", **profile) as output:
+
+===========================================================================
+FILE: stage6\scripts\verify_aligned_dem.py
+===========================================================================
+
+--- Around line 11 ---
+   7: 
+   8: DEM = ROOT / "stage6" / "processed" / "nagaon_srtm_aligned.tif"
+   9: SAR = ROOT / "real_data" / "sentinel1" / "nagaon" / "s1_nagaon_20210703_vv.tif"
+  10: 
+  11: with rasterio.open(DEM) as dem, rasterio.open(SAR) as sar:
+  12: 
+  13:     print("=" * 55)
+  14:     print("INDEPENDENT ALIGNED DEM VERIFICATION")
+  15:     print("=" * 55)
+
+--- Around line 36 ---
+  32: 
+  33:     print("\nExact same grid:", same_grid)
+  34: 
+  35:     values = dem.read(1)
+  36:     valid = np.isfinite(values) & (values != dem.nodata)
+  37: 
+  38:     print("Valid DEM pixels:", int(valid.sum()))
+  39:     print("Invalid DEM pixels:", int((~valid).sum()))
+  40: 
+
+===========================================================================
+Files inspected: 59
+Matching lines: 127
+SEARCH COMPLETE

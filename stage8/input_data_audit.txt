@@ -1,0 +1,270 @@
+=================================================================
+STAGE 8 - PERSON 1 INPUT DATA AUDIT
+=================================================================
+
+1. KOSI NUMPY ARRAY INSPECTION
+
+--- kosi_sar_patches.npy ---
+Shape: (1089, 1, 10, 10)
+Data type: float32
+NaN count: 0
+Inf count: 0
+Minimum: -1.623276
+Maximum: 4.045955
+Mean: 1.281120
+Std: 0.344908
+
+--- kosi_dem_patches.npy ---
+Shape: (1089, 1, 10, 10)
+Data type: float32
+NaN count: 0
+Inf count: 0
+Minimum: -3.843981
+Maximum: -1.038527
+Mean: -2.586290
+Std: 0.326357
+
+--- kosi_rain_patches.npy ---
+Shape: (1089, 100, 10, 1)
+Data type: float32
+NaN count: 0
+Inf count: 0
+Minimum: -1.468058
+Maximum: 4.953975
+Mean: -0.835844
+Std: 1.681609
+
+--- kosi_mask_patches.npy ---
+Shape: (1089, 1, 10, 10)
+Data type: float32
+NaN count: 0
+Inf count: 0
+Minimum: 0.000000
+Maximum: 1.000000
+Mean: 0.002865
+Std: 0.053449
+
+--- kosi_sar_raw_330.npy ---
+Shape: (330, 330)
+Data type: float32
+NaN count: 0
+Inf count: 0
+Minimum: -22.420547
+Maximum: 5.460883
+Mean: -8.136651
+Std: 1.696269
+
+--- kosi_mask_raw_330.npy ---
+Shape: (330, 330)
+Data type: float32
+NaN count: 0
+Inf count: 0
+Minimum: 0.000000
+Maximum: 1.000000
+Mean: 0.002865
+Std: 0.053449
+
+
+2. KOSI ORIGINAL GEOTIFF INSPECTION
+Total GeoTIFF files found: 8
+
+--- DEM_bihar_Kosi region.tif ---
+Dimensions: 333 x 333
+Bands: 1
+CRS: EPSG:32645
+Resolution: (30.0, 30.0)
+NoData: -inf
+Transform: | 30.00, 0.00, 473010.00|
+| 0.00,-30.00, 2886240.00|
+| 0.00, 0.00, 1.00|
+Band 1: Min=43.000000, Max=63.000000, Mean=51.942310, Std=2.335259, Masked=0
+
+--- Rainfall_bihar_Kosi region(1-10).tif ---
+Dimensions: 333 x 333
+Bands: 10
+CRS: EPSG:32645
+Resolution: (30.0, 30.0)
+NoData: -inf
+Transform: | 30.00, 0.00, 473010.00|
+| 0.00,-30.00, 2886240.00|
+| 0.00, 0.00, 1.00|
+Band 1: Min=0.710234, Max=0.903588, Mean=0.778646, Std=0.060110, Masked=0
+Band 2: Min=0.000000, Max=0.000000, Mean=0.000000, Std=0.000000, Masked=0
+Band 3: Min=0.798859, Max=1.108428, Mean=0.906705, Std=0.083928, Masked=0
+Band 4: Min=2.783850, Max=5.030915, Mean=3.619937, Std=0.598095, Masked=0
+Band 5: Min=41.395458, Max=50.421799, Mean=44.307045, Std=3.167831, Masked=0
+Band 6: Min=0.000000, Max=0.000000, Mean=0.000000, Std=0.000000, Masked=0
+Band 7: Min=0.000000, Max=0.000000, Mean=0.000000, Std=0.000000, Masked=0
+Band 8: Min=0.000000, Max=0.000000, Mean=0.000000, Std=0.000000, Masked=0
+Band 9: Min=0.000000, Max=0.000000, Mean=0.000000, Std=0.000000, Masked=0
+Band 10: Min=0.000000, Max=0.000000, Mean=0.000000, Std=0.000000, Masked=0
+
+--- Rainfall_bihar_Kosi region(11-20).tif ---
+Dimensions: 333 x 333
+Bands: 10
+CRS: EPSG:32645
+Resolution: (30.0, 30.0)
+NoData: -inf
+Transform: | 30.00, 0.00, 473010.00|
+| 0.00,-30.00, 2886240.00|
+| 0.00, 0.00, 1.00|
+Band 1: Min=0.152317, Max=0.192134, Mean=0.173400, Std=0.013233, Masked=0
+Band 2: Min=2.813597, Max=2.990849, Mean=2.878222, Std=0.061579, Masked=0
+Band 3: Min=5.834451, Max=6.659746, Mean=6.135364, Std=0.288280, Masked=0
+Band 4: Min=6.407996, Max=6.943156, Mean=6.680940, Std=0.188838, Masked=0
+Band 5: Min=39.738914, Max=47.132286, Mean=43.882061, Std=2.799519, Masked=0
+Band 6: Min=0.000000, Max=0.000000, Mean=0.000000, Std=0.000000, Masked=0
+Band 7: Min=0.000000, Max=23.063192, Mean=10.872665, Std=10.918873, Masked=0
+Band 8: Min=21.111284, Max=39.617580, Mean=28.652552, Std=7.218324, Masked=0
+Band 9: Min=21.111284, Max=39.617580, Mean=28.652552, Std=7.218324, Masked=0
+Band 10: Min=0.000000, Max=0.000000, Mean=0.000000, Std=0.000000, Masked=0
+
+--- Rainfall_bihar_Kosi region(21-30).tif ---
+Dimensions: 333 x 333
+Bands: 10
+CRS: EPSG:32645
+Resolution: (30.0, 30.0)
+NoData: -inf
+Transform: | 30.00, 0.00, 473010.00|
+| 0.00,-30.00, 2886240.00|
+| 0.00, 0.00, 1.00|
+Band 1: Min=0.000000, Max=0.000000, Mean=0.000000, Std=0.000000, Masked=0
+Band 2: Min=0.000000, Max=15.074487, Mean=10.179689, Std=5.270325, Masked=0
+Band 3: Min=0.000000, Max=20.120012, Mean=3.011950, Std=7.178346, Masked=0
+Band 4: Min=10.060006, Max=16.395823, Mean=13.038361, Std=1.844332, Masked=0
+Band 5: Min=40.240025, Max=65.583290, Mean=53.392178, Std=7.913424, Masked=0
+Band 6: Min=12.176812, Max=23.148453, Mean=14.834732, Std=2.965405, Masked=0
+Band 7: Min=31.803782, Max=43.965633, Mean=38.693043, Std=3.997242, Masked=0
+Band 8: Min=11.574226, Max=15.901891, Mean=13.691182, Std=1.306642, Masked=0
+Band 9: Min=0.000000, Max=0.000000, Mean=0.000000, Std=0.000000, Masked=0
+Band 10: Min=11.574226, Max=15.901891, Mean=13.691182, Std=1.306642, Masked=0
+
+--- Reference_Mask_bihar_Kosi region.tif ---
+Dimensions: 333 x 333
+Bands: 1
+CRS: EPSG:32645
+Resolution: (30.0, 30.0)
+NoData: 0.0
+Transform: | 30.00, 0.00, 473010.00|
+| 0.00,-30.00, 2886240.00|
+| 0.00, 0.00, 1.00|
+Band 1: Min=1.000000, Max=1.000000, Mean=1.000000, Std=0.000000, Masked=110576
+
+--- SAR_Peak-flood_bihar_Kosi region.tif ---
+Dimensions: 333 x 333
+Bands: 1
+CRS: EPSG:32645
+Resolution: (30.0, 30.0)
+NoData: -inf
+Transform: | 30.00, 0.00, 473010.00|
+| 0.00,-30.00, 2886240.00|
+| 0.00, 0.00, 1.00|
+Band 1: Min=-22.007421, Max=-0.087250, Mean=-9.916600, Std=1.819388, Masked=0
+
+--- SAR_Post-flood_bihar_Kosi region.tif ---
+Dimensions: 333 x 333
+Bands: 1
+CRS: EPSG:32645
+Resolution: (30.0, 30.0)
+NoData: -inf
+Transform: | 30.00, 0.00, 473010.00|
+| 0.00,-30.00, 2886240.00|
+| 0.00, 0.00, 1.00|
+Band 1: Min=-22.086607, Max=7.055012, Mean=-8.715311, Std=2.228687, Masked=0
+
+--- SAR_Pre-flood_bihar_Kosi region.tif ---
+Dimensions: 333 x 333
+Bands: 1
+CRS: EPSG:32645
+Resolution: (30.0, 30.0)
+NoData: -inf
+Transform: | 30.00, 0.00, 473010.00|
+| 0.00,-30.00, 2886240.00|
+| 0.00, 0.00, 1.00|
+Band 1: Min=-22.420547, Max=5.460883, Mean=-8.135592, Std=1.696236, Masked=0
+
+
+3. RASTER ALIGNMENT CHECK
+Rainfall_bihar_Kosi region(1-10).tif: MATCHES reference grid
+Rainfall_bihar_Kosi region(11-20).tif: MATCHES reference grid
+Rainfall_bihar_Kosi region(21-30).tif: MATCHES reference grid
+Reference_Mask_bihar_Kosi region.tif: MATCHES reference grid
+SAR_Peak-flood_bihar_Kosi region.tif: MATCHES reference grid
+SAR_Post-flood_bihar_Kosi region.tif: MATCHES reference grid
+SAR_Pre-flood_bihar_Kosi region.tif: MATCHES reference grid
+All inspected rasters share the same grid.
+
+
+4. ASSAM CSV INSPECTION
+
+--- synthetic_assam_dem.csv ---
+Rows: 300
+Columns: ['District', 'Pixel_X', 'Pixel_Y', 'Latitude', 'Longitude', 'Elevation_m']
+Missing cells: 0
+Duplicate rows: 0
+Numeric column statistics:
+         Pixel_X    Pixel_Y    Latitude   Longitude  Elevation_m
+count  300.00000  300.00000  300.000000  300.000000   300.000000
+mean     4.50000    4.50000   26.193333   92.623333    70.403623
+std      2.87708    2.87708    0.142940    0.212401     7.140883
+min      0.00000    0.00000   25.995500   92.335500    54.782000
+25%      2.00000    2.00000   26.002500   92.342500    65.334500
+50%      4.50000    4.50000   26.240000   92.680000    70.076500
+75%      7.00000    7.00000   26.337500   92.847500    75.451750
+max      9.00000    9.00000   26.344500   92.854500    91.703000
+
+--- synthetic_assam_sar_dataset_10x10.csv ---
+Rows: 90000
+Columns: ['District', 'Year', 'Event_ID', 'Phase', 'Pixel_X', 'Pixel_Y', 'SAR_VV_dB']
+Missing cells: 0
+Duplicate rows: 0
+Numeric column statistics:
+               Year       Pixel_X       Pixel_Y     SAR_VV_dB
+count  90000.000000  90000.000000  90000.000000  90000.000000
+mean    2023.000000      4.500000      4.500000    -14.979728
+std        1.414221      2.872297      2.872297      5.193935
+min     2021.000000      0.000000      0.000000    -27.815000
+25%     2022.000000      2.000000      2.000000    -20.708250
+50%     2023.000000      4.500000      4.500000    -12.921000
+75%     2024.000000      7.000000      7.000000    -10.799000
+max     2025.000000      9.000000      9.000000     -2.849000
+
+--- synthetic_assam_rainfall_june.csv ---
+Rows: 900000
+Columns: ['District', 'Year', 'Event_ID', 'Day', 'Phase', 'Pixel_X', 'Pixel_Y', 'Rainfall_mm']
+Missing cells: 0
+Duplicate rows: 0
+Numeric column statistics:
+                Year            Day        Pixel_X        Pixel_Y    Rainfall_mm
+count  900000.000000  900000.000000  900000.000000  900000.000000  900000.000000
+mean     2023.000000      15.500000       4.500000       4.500000      13.393968
+std         1.414214       8.655446       2.872283       2.872283      13.204145
+min      2021.000000       1.000000       0.000000       0.000000       0.024000
+25%      2022.000000       8.000000       2.000000       2.000000       4.294000
+50%      2023.000000      15.500000       4.500000       4.500000       9.221500
+75%      2024.000000      23.000000       7.000000       7.000000      17.841000
+max      2025.000000      30.000000       9.000000       9.000000     146.663000
+
+--- synthetic_assam_flood_reference.csv ---
+Rows: 30000
+Columns: ['District', 'Year', 'Event_ID', 'Pixel_X', 'Pixel_Y', 'Peak_Water_Depth_m', 'Flooded_Label']
+Missing cells: 0
+Duplicate rows: 0
+Numeric column statistics:
+               Year       Pixel_X       Pixel_Y  Peak_Water_Depth_m  Flooded_Label
+count  30000.000000  30000.000000  30000.000000        30000.000000   30000.000000
+mean    2023.000000      4.500000      4.500000            0.212464       0.583400
+std        1.414237      2.872329      2.872329            0.157394       0.493004
+min     2021.000000      0.000000      0.000000            0.000000       0.000000
+25%     2022.000000      2.000000      2.000000            0.092700       0.000000
+50%     2023.000000      4.500000      4.500000            0.180700       1.000000
+75%     2024.000000      7.000000      7.000000            0.303425       1.000000
+max     2025.000000      9.000000      9.000000            0.863900       1.000000
+
+
+5. RAINFALL FILES AND BAND COUNTS
+Rainfall_bihar_Kosi region(1-10).tif: 10 bands
+Rainfall_bihar_Kosi region(11-20).tif: 10 bands
+Rainfall_bihar_Kosi region(21-30).tif: 10 bands
+
+NOTE: Band dates and chronological order must be verified against source metadata or acquisition records. Band counts and filenames alone cannot prove exact dates.
