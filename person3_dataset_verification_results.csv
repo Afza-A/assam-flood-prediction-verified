@@ -1,0 +1,9 @@
+Dataset,Status,Shape,Data Type,All Finite,Number of Values
+SAR patches,PASS,"(1089, 1, 10, 10)",float32,True,108900
+DEM patches,PASS,"(1089, 1, 10, 10)",float32,True,108900
+Rainfall patches,PASS,"(1089, 100, 10, 1)",float32,True,1089000
+Reference mask patches,PASS,"(1089, 1, 10, 10)",float32,True,108900
+Raw SAR,PASS,"(330, 330)",float32,True,108900
+Raw reference mask,PASS,"(330, 330)",float32,True,108900
+Predicted probabilities,PASS,"(330, 330)",float32,True,108900
+Predicted binary mask,PASS,"(330, 330)",float32,True,108900
