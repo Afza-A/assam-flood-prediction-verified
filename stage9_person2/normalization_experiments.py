@@ -11,15 +11,10 @@ import numpy as np
 # =========================================================
 
 STAGE9_DIR = Path(__file__).resolve().parent
-
-PROJECT_DIR = (
-    STAGE9_DIR.parent
-    / "assam-multimodal-flood-prediction"
-    / "assam-multimodal-flood-prediction"
-)
+PROJECT_DIR = STAGE9_DIR.parent
 
 REPORT_DIR = STAGE9_DIR / "reports"
-REPORT_DIR.mkdir(exist_ok=True)
+REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
 ORIGINAL_STATS_FILE = PROJECT_DIR / "normalization_stats.json"
 
@@ -41,7 +36,6 @@ train_dataset = AssamFloodDataset("train")
 with open(ORIGINAL_STATS_FILE, "r") as file:
     original_stats = json.load(file)
 
-
 # =========================================================
 # 4. COLLECT RAW TRAINING VALUES
 # =========================================================
@@ -53,7 +47,6 @@ for index in range(len(train_dataset)):
 
     sample = train_dataset[index]
 
-    # Reverse original normalization.
     sar_raw = (
         sample["sar"].numpy()
         * original_stats["sar"]["std"]
@@ -69,23 +62,16 @@ for index in range(len(train_dataset)):
     sar_values.append(sar_raw.reshape(-1))
     rainfall_values.append(rainfall_raw.reshape(-1))
 
-
 sar_values = np.concatenate(sar_values)
 rainfall_values = np.concatenate(rainfall_values)
 
-# DEM is static: use unique district grids only.
+# DEM is static: use training districts only.
 dem_values = []
 
 for district, grid in train_dataset.dem_grids.items():
-
-    dem_raw = (
-        grid.reshape(-1)
-    )
-
-    dem_values.append(dem_raw)
+    dem_values.append(grid.reshape(-1))
 
 dem_values = np.concatenate(dem_values)
-
 
 # =========================================================
 # 5. CALCULATE TRAINING-ONLY STATISTICS
@@ -107,9 +93,8 @@ training_stats = {
     "rainfall": calculate_stats(rainfall_values)
 }
 
-
 # =========================================================
-# 6. CHECK STATISTICS
+# 6. VALIDATE STATISTICS
 # =========================================================
 
 for name, stats in training_stats.items():
@@ -123,7 +108,6 @@ for name, stats in training_stats.items():
     if stats["max"] <= stats["min"]:
         raise ValueError(f"Invalid range: {name}")
 
-
 # =========================================================
 # 7. SAVE RESULTS
 # =========================================================
@@ -131,9 +115,7 @@ for name, stats in training_stats.items():
 output_file = REPORT_DIR / "training_normalization_stats.json"
 
 with open(output_file, "w") as file:
-
     json.dump(training_stats, file, indent=4)
-
 
 print("\nTRAINING-ONLY NORMALIZATION STATISTICS")
 
@@ -145,8 +127,5 @@ for name, stats in training_stats.items():
     print("Min:", stats["min"])
     print("Max:", stats["max"])
 
-
 print("\nStatistics saved:", output_file)
 print("\nOriginal normalization file was not modified.")
-
-

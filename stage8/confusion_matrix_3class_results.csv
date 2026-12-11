@@ -1,0 +1,2 @@
+Valid_Pixels,Reference_Flood_Candidates,Reference_NonFlood_Candidates,Excluded_NoData,TP,TN,FP,FN,Accuracy,Precision,Recall,Specificity,Dice,IoU,Reference_Type
+1030,40,990,107870,27,317,673,13,0.3339805825242718,0.03857142857142857,0.675,0.3202020202020202,0.07297297297297298,0.037868162692847124,SAR_JRC_derived_candidate_labels

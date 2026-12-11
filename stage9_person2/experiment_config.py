@@ -15,21 +15,17 @@ from pathlib import Path
 
 STAGE9_DIR = Path(__file__).resolve().parent
 
-PROJECT_DIR = (
-    STAGE9_DIR.parent
-    / "assam-multimodal-flood-prediction"
-    / "assam-multimodal-flood-prediction"
-)
+PROJECT_DIR = STAGE9_DIR.parent
 
-FROZEN_MODEL_DIR = PROJECT_DIR / "frozen_model"
-KOSI_DATA_DIR = PROJECT_DIR / "stage7_kosi_inputs"
+FROZEN_MODEL_DIR = PROJECT_DIR
+KOSI_DATA_DIR = PROJECT_DIR / "stage7" / "processed"
 
 CHECKPOINT_DIR = STAGE9_DIR / "experimental_checkpoints"
 REPORT_DIR = STAGE9_DIR / "reports"
 
 ORIGINAL_CHECKPOINT = FROZEN_MODEL_DIR / "best_flood_model.pth"
 ORIGINAL_THRESHOLD = FROZEN_MODEL_DIR / "best_threshold.json"
-NORMALIZATION_STATS = FROZEN_MODEL_DIR / "normalization_stats.json"
+NORMALIZATION_STATS = PROJECT_DIR / "normalization_stats.json"
 
 # Original Kosi arrays
 SAR_DATA = KOSI_DATA_DIR / "kosi_sar_patches.npy"
@@ -37,7 +33,12 @@ DEM_DATA = KOSI_DATA_DIR / "kosi_dem_patches.npy"
 RAIN_DATA = KOSI_DATA_DIR / "kosi_rain_patches.npy"
 MASK_DATA = KOSI_DATA_DIR / "kosi_mask_patches.npy"
 
-PROBABILITY_DATA = KOSI_DATA_DIR / "kosi_predicted_probabilities.npy"
+PROBABILITY_DATA = (
+    PROJECT_DIR
+    / "stage7"
+    / "stage7_prediction_maps"
+    / "kosi_predicted_probabilities.npy"
+)
 REFERENCE_MASK = KOSI_DATA_DIR / "kosi_mask_raw_330.npy"
 
 # --------------------------------------------------

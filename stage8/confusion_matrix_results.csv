@@ -1,0 +1,2 @@
+Valid_Pixels,Actual_Flood,Actual_Non_Flood,TP,FN,TN,FP,Threshold
+312,312,0,199,113,,,0.5

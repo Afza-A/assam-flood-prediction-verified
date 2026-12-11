@@ -1,8 +1,8 @@
 STAGE 7 PREPROCESSING TRACE
 ======================================================================
-Project directory: C:\Aditi\assam-flood-prediction-verified-main\assam-flood-prediction-verified-main
+Project directory: C:\Aditi\assam-flood-prediction-verified-main\assam-flood-prediction-verified
 
-Python files inspected: 58
+Python files inspected: 51
 
 
 ======================================================================
@@ -84,38 +84,6 @@ FILE: check_dataset.py
   52:     combined[
 
 ======================================================================
-FILE: check_stage7_reference.py
-======================================================================
-
---- Around line 10 ---
-   8: # Find the reference GeoTIFF
-   9: matches = glob.glob(
-  10:     os.path.join(root, "**", "Reference_Mask*.tif"),
-  11:     recursive=True
-  12: )
-
---- Around line 24 ---
-  22: print("File:", path)
-  23: 
-  24: with rasterio.open(path) as src:
-  25:     print("NoData metadata:", src.nodata)
-  26: 
-
---- Around line 43 ---
-  41: 
-  42: for filename in [
-  43:     "kosi_mask_raw_330.npy",
-  44:     "kosi_mask_patches.npy"
-  45: ]:
-
---- Around line 49 ---
-  47: 
-  48:     if os.path.exists(file_path):
-  49:         data = np.load(file_path)
-  50:         values, counts = np.unique(data, return_counts=True)
-  51: 
-
-======================================================================
 FILE: compare_train_val_masks.py
 ======================================================================
 
@@ -162,6 +130,31 @@ FILE: compare_train_val_masks.py
  210: 
 
 ======================================================================
+FILE: diagnose_false_positives.py
+======================================================================
+
+--- Around line 9 ---
+   7: 
+   8: # Load probability map
+   9: prob = np.load(
+  10:     ROOT / "stage7" / "stage7_prediction_maps"
+  11:     / "kosi_predicted_probabilities.npy"
+
+--- Around line 15 ---
+  13: 
+  14: # Load corrected three-class reference
+  15: with rasterio.open(
+  16:     ROOT / "Kosi_June2020_Reference_Mask_3Class_fixed.tif"
+  17: ) as src:
+
+--- Around line 34 ---
+  32: print("Flood candidates:", flood.sum())
+  33: print("Non-flood candidates:", non_flood.sum())
+  34: print("Excluded NoData:", (~valid).sum())
+  35: 
+  36: 
+
+======================================================================
 FILE: freeze_model.py
 ======================================================================
 
@@ -173,383 +166,71 @@ FILE: freeze_model.py
   18: ]
 
 ======================================================================
-FILE: frozen_model\fusion_decoder.py
-======================================================================
-
---- Around line 20 ---
-  18:         sar_features,
-  19:         dem_features,
-  20:         rainfall_features
-  21:     ):
-  22: 
-
---- Around line 25 ---
-  23:         if not (
-  24:             sar_features.shape == dem_features.shape
-  25:             == rainfall_features.shape
-  26:         ):
-  27:             raise ValueError(
-
---- Around line 40 ---
-  38:                 sar_features,
-  39:                 dem_features,
-  40:                 rainfall_features
-  41:             ],
-  42:             dim=1
-
---- Around line 218 ---
- 216:         sar_encoder,
- 217:         dem_encoder,
- 218:         rainfall_encoder
- 219:     ):
- 220: 
-
---- Around line 225 ---
- 223:         self.sar_encoder = sar_encoder
- 224:         self.dem_encoder = dem_encoder
- 225:         self.rainfall_encoder = rainfall_encoder
- 226: 
- 227:         self.fusion = FeatureFusion()
-
---- Around line 230 ---
- 228:         self.decoder = FloodDecoder()
- 229: 
- 230:     def forward(self, sar, dem, rainfall):
- 231: 
- 232:         # Three modality encoders.
-
---- Around line 237 ---
- 235:         dem_features = self.dem_encoder(dem)
- 236: 
- 237:         rainfall_features = self.rainfall_encoder(
- 238:             rainfall
- 239:         )
-
---- Around line 245 ---
- 243:             sar_features,
- 244:             dem_features,
- 245:             rainfall_features
- 246:         )
- 247: 
-
---- Around line 257 ---
- 255:             "sar_features": sar_features,
- 256:             "dem_features": dem_features,
- 257:             "rainfall_features": rainfall_features,
- 258:             "fused_features": fused_features,
- 259:             "logits": logits,
-
-======================================================================
-FILE: frozen_model\pre_flood_dataset.py
-======================================================================
-
---- Around line 15 ---
-  13: 
-  14: DEM_FILE = "synthetic_assam_dem.csv"
-  15: RAINFALL_FILE = "synthetic_assam_rainfall_june.csv"
-  16: SAR_FILE = "synthetic_assam_sar_dataset_10x10.csv"
-  17: REFERENCE_FILE = "synthetic_assam_flood_reference.csv"
-
---- Around line 54 ---
-  52:         # Load datasets.
-  53:         dem = pd.read_csv(DEM_FILE)
-  54:         rainfall = pd.read_csv(RAINFALL_FILE)
-  55:         sar = pd.read_csv(SAR_FILE)
-  56:         reference = pd.read_csv(REFERENCE_FILE)
-
---- Around line 66 ---
-  64:         # =================================================
-  65: 
-  66:         # Only pre-flood SAR VV.
-  67:         sar = sar[
-  68:             sar["Phase"] == "Pre-Flood"
-
---- Around line 71 ---
-  69:         ].copy()
-  70: 
-  71:         # Only the first 10 rainfall days.
-  72:         rainfall = rainfall[
-  73:             rainfall["Day"].between(1, PRE_FLOOD_DAYS)
-
---- Around line 81 ---
-  79: 
-  80:         sar = sar[sar["Year"].isin(selected_years)]
-  81:         rainfall = rainfall[
-  82:             rainfall["Year"].isin(selected_years)
-  83:         ]
-
---- Around line 117 ---
- 115:                 district_dem["Elevation_m"]
- 116:                 .to_numpy(dtype=np.float32)
- 117:                 .reshape(1, GRID_SIZE, GRID_SIZE)
- 118:             )
- 119: 
-
---- Around line 137 ---
- 135:         )
- 136: 
- 137:         rainfall_events = set(
- 138:             map(tuple, rainfall[EVENT_KEYS].drop_duplicates().values)
- 139:         )
-
---- Around line 149 ---
- 147: 
- 148:         if not (
- 149:             sar_events == rainfall_events == reference_events
- 150:         ):
- 151:             raise ValueError(
-
---- Around line 161 ---
- 159: 
- 160:         self.sar = sar
- 161:         self.rainfall = rainfall
- 162:         self.reference = reference
- 163: 
-
---- Around line 195 ---
- 193:         sar_event = self.sar[event_filter].copy()
- 194: 
- 195:         rainfall_filter = (
- 196:             (self.rainfall["District"] == district)
- 197:             & (self.rainfall["Year"] == year)
-
---- Around line 201 ---
- 199:         )
- 200: 
- 201:         rainfall_event = self.rainfall[
- 202:             rainfall_filter
- 203:         ].copy()
-
---- Around line 232 ---
- 230:             sar_event["SAR_VV_dB"]
- 231:             .to_numpy(dtype=np.float32)
- 232:             .reshape(1, GRID_SIZE, GRID_SIZE)
- 233:         )
- 234: 
-
---- Around line 243 ---
- 241: 
- 242:         # =================================================
- 243:         # 10. RAINFALL SEQUENCE
- 244:         # Shape: [100, 10, 1]
- 245:         # =================================================
-
---- Around line 250 ---
- 248:             index=["Pixel_Y", "Pixel_X"],
- 249:             columns="Day",
- 250:             values="Rainfall_mm"
- 251:         )
- 252: 
-
---- Around line 255 ---
- 253:         rainfall_pivot = rainfall_pivot.sort_index()
- 254: 
- 255:         rainfall_pivot = rainfall_pivot.reindex(
- 256:             columns=range(1, PRE_FLOOD_DAYS + 1)
- 257:         )
-
---- Around line 261 ---
- 259:         if rainfall_pivot.shape != (100, 10):
- 260:             raise ValueError(
- 261:                 f"Incorrect rainfall shape: {rainfall_pivot.shape}"
- 262:             )
- 263: 
-
---- Around line 267 ---
- 265:             raise ValueError("Missing rainfall values.")
- 266: 
- 267:         rainfall_array = rainfall_pivot.to_numpy(
- 268:             dtype=np.float32
- 269:         ).reshape(100, PRE_FLOOD_DAYS, 1)
-
---- Around line 292 ---
- 290:             reference_event["Flooded_Label"]
- 291:             .to_numpy(dtype=np.float32)
- 292:             .reshape(1, GRID_SIZE, GRID_SIZE)
- 293:         )
- 294: 
-
---- Around line 298 ---
- 296:             reference_event["Peak_Water_Depth_m"]
- 297:             .to_numpy(dtype=np.float32)
- 298:             .reshape(1, GRID_SIZE, GRID_SIZE)
- 299:         )
- 300: 
-
---- Around line 333 ---
- 331:         ) / self.norm_stats["dem"]["std"]
- 332: 
- 333:         rainfall_array = (
- 334:             rainfall_array
- 335:             - self.norm_stats["rainfall"]["mean"]
-
---- Around line 351 ---
- 349:             ),
- 350: 
- 351:             "rainfall": torch.tensor(
- 352:                 rainfall_array, dtype=torch.float32
- 353:             ),
-
---- Around line 418 ---
- 416:     print("SAR:", batch["sar"].shape)
- 417:     print("DEM:", batch["dem"].shape)
- 418:     print("Rainfall:", batch["rainfall"].shape)
- 419:     print("Reference:", batch["mask"].shape)
- 420:     print("Water depth:", batch["water_depth"].shape)
-
---- Around line 424 ---
- 422:     print("\nNORMALIZED INPUT STATISTICS")
- 423: 
- 424:     for name in ["sar", "dem", "rainfall"]:
- 425:         values = batch[name]
- 426:         print(
-
-======================================================================
-FILE: frozen_model\rainfall_encoder.py
-======================================================================
-
---- Around line 7 ---
-   5: 
-   6: # ============================================================
-   7: # RAINFALL GRU ENCODER
-   8: # ============================================================
-   9: 
-
---- Around line 18 ---
-  16:         num_layers=2
-  17:     ):
-  18:         super(RainfallEncoder, self).__init__()
-  19: 
-  20:         self.gru = nn.GRU(
-
---- Around line 37 ---
-  35: 
-  36:         # Process every pixel as an independent sequence
-  37:         x = x.reshape(
-  38:             batch_size * num_pixels,
-  39:             sequence_length,
-
---- Around line 50 ---
-  48: 
-  49:         # Restore spatial grid structure
-  50:         features = features.reshape(
-  51:             batch_size,
-  52:             num_pixels,
-
---- Around line 59 ---
-  57:         features = features.permute(0, 2, 1)
-  58: 
-  59:         features = features.reshape(
-  60:             batch_size,
-  61:             -1,
-
---- Around line 70 ---
-  68: 
-  69: # ============================================================
-  70: # TEST RAINFALL GRU ENCODER
-  71: # ============================================================
-  72: 
-
---- Around line 76 ---
-  74: 
-  75:     print("======================================")
-  76:     print("       RAINFALL GRU ENCODER TEST")
-  77:     print("======================================")
-  78: 
-
---- Around line 86 ---
-  84:     )
-  85: 
-  86:     # Synthetic rainfall input
-  87:     rainfall_input = torch.randn(2, 100, 10, 1)
-  88: 
-
---- Around line 92 ---
-  90: 
-  91:     # Forward propagation
-  92:     output = model(rainfall_input)
-  93: 
-  94:     print("\nInput shape:")
-
---- Around line 108 ---
- 106:     print(
- 107:         "Input gradient available:",
- 108:         rainfall_input.grad is not None
- 109:     )
- 110: 
-
---- Around line 121 ---
- 119: 
- 120:     print("\n======================================")
- 121:     print("RAINFALL GRU ENCODER TEST COMPLETED")
- 122:     print("======================================")
-
-======================================================================
 FILE: fusion_decoder.py
 ======================================================================
 
---- Around line 20 ---
-  18:         sar_features,
-  19:         dem_features,
-  20:         rainfall_features
-  21:     ):
-  22: 
+--- Around line 19 ---
+  17:         sar_features,
+  18:         dem_features,
+  19:         rainfall_features
+  20:     ):
+  21: 
 
---- Around line 25 ---
-  23:         if not (
-  24:             sar_features.shape == dem_features.shape
-  25:             == rainfall_features.shape
-  26:         ):
-  27:             raise ValueError(
+--- Around line 24 ---
+  22:         if not (
+  23:             sar_features.shape == dem_features.shape
+  24:             == rainfall_features.shape
+  25:         ):
+  26:             raise ValueError(
 
---- Around line 40 ---
-  38:                 sar_features,
-  39:                 dem_features,
-  40:                 rainfall_features
-  41:             ],
-  42:             dim=1
+--- Around line 39 ---
+  37:                 sar_features,
+  38:                 dem_features,
+  39:                 rainfall_features
+  40:             ],
+  41:             dim=1
 
---- Around line 218 ---
- 216:         sar_encoder,
- 217:         dem_encoder,
- 218:         rainfall_encoder
- 219:     ):
- 220: 
+--- Around line 217 ---
+ 215:         sar_encoder,
+ 216:         dem_encoder,
+ 217:         rainfall_encoder
+ 218:     ):
+ 219: 
 
---- Around line 225 ---
- 223:         self.sar_encoder = sar_encoder
- 224:         self.dem_encoder = dem_encoder
- 225:         self.rainfall_encoder = rainfall_encoder
- 226: 
- 227:         self.fusion = FeatureFusion()
+--- Around line 224 ---
+ 222:         self.sar_encoder = sar_encoder
+ 223:         self.dem_encoder = dem_encoder
+ 224:         self.rainfall_encoder = rainfall_encoder
+ 225: 
+ 226:         self.fusion = FeatureFusion()
 
---- Around line 230 ---
- 228:         self.decoder = FloodDecoder()
- 229: 
- 230:     def forward(self, sar, dem, rainfall):
- 231: 
- 232:         # Three modality encoders.
+--- Around line 229 ---
+ 227:         self.decoder = FloodDecoder()
+ 228: 
+ 229:     def forward(self, sar, dem, rainfall):
+ 230: 
+ 231:         # Three modality encoders.
 
---- Around line 237 ---
- 235:         dem_features = self.dem_encoder(dem)
- 236: 
- 237:         rainfall_features = self.rainfall_encoder(
- 238:             rainfall
- 239:         )
+--- Around line 236 ---
+ 234:         dem_features = self.dem_encoder(dem)
+ 235: 
+ 236:         rainfall_features = self.rainfall_encoder(
+ 237:             rainfall
+ 238:         )
 
---- Around line 245 ---
- 243:             sar_features,
- 244:             dem_features,
- 245:             rainfall_features
- 246:         )
- 247: 
+--- Around line 244 ---
+ 242:             sar_features,
+ 243:             dem_features,
+ 244:             rainfall_features
+ 245:         )
+ 246: 
 
---- Around line 257 ---
- 255:             "sar_features": sar_features,
- 256:             "dem_features": dem_features,
- 257:             "rainfall_features": rainfall_features,
- 258:             "fused_features": fused_features,
- 259:             "logits": logits,
+--- Around line 256 ---
+ 254:             "sar_features": sar_features,
+ 255:             "dem_features": dem_features,
+ 256:             "rainfall_features": rainfall_features,
+ 257:             "fused_features": fused_features,
+ 258:             "logits": logits,
 
 ======================================================================
 FILE: generate_rainfall_dataset.py
@@ -841,38 +522,75 @@ FILE: generate_train_val_maps.py
  546: 
 
 ======================================================================
-FILE: inspect_stage7_arrays.py
+FILE: person3_dataset_verification.py
 ======================================================================
 
---- Around line 16 ---
-  14:         path = os.path.join(folder, filename)
-  15: 
-  16:         arr = np.load(path, mmap_mode="r")
-  17: 
-  18:         print(f"\nFile: {filename}")
+--- Around line 11 ---
+   9:     "SAR patches": ROOT / "kosi_sar_patches.npy",
+  10:     "DEM patches": ROOT / "kosi_dem_patches.npy",
+  11:     "Rainfall patches": ROOT / "kosi_rain_patches.npy",
+  12:     "Reference mask patches": ROOT / "kosi_mask_patches.npy",
+  13:     "Raw SAR": ROOT / "kosi_sar_raw_330.npy",
+
+--- Around line 34 ---
+  32: 
+  33:     try:
+  34:         data = np.load(path, allow_pickle=False)
+  35:         finite = np.isfinite(data).all()
+  36: 
+
+======================================================================
+FILE: person3_model_comparison.py
+======================================================================
 
 --- Around line 27 ---
-  25:             print("Minimum:", np.nanmin(arr))
-  26:             print("Maximum:", np.nanmax(arr))
-  27:             print("NaN count:", np.isnan(arr).sum())
+  25:             "sar_encoder.py",
+  26:             "dem_encoder.py",
+  27:             "rainfall_encoder.py",
+  28:             "fusion_decoder.py"
+  29:         ]
 
-======================================================================
-FILE: inspect_stage7_geotiffs.py
-======================================================================
+--- Around line 36 ---
+  34:         "Could not locate project root. "
+  35:         "The folder must contain sar_encoder.py, "
+  36:         "dem_encoder.py, rainfall_encoder.py and fusion_decoder.py."
+  37:     )
+  38: 
 
---- Around line 20 ---
-  18: 
-  19: for path in sorted(files):
-  20:     with rasterio.open(path) as src:
-  21:         print("\nFILE:", os.path.basename(path))
-  22:         print("Shape:", (src.height, src.width))
+--- Around line 44 ---
+  42: from sar_encoder import SAREncoder
+  43: from dem_encoder import DEMEncoder
+  44: from rainfall_encoder import RainfallEncoder
+  45: from fusion_decoder import MultimodalFloodModel
+  46: 
 
---- Around line 27 ---
-  25:         print("Resolution:", src.res)
-  26:         print("Bounds:", src.bounds)
-  27:         print("NoData:", src.nodata)
-  28: 
-  29:         for band in range(1, src.count + 1):
+--- Around line 72 ---
+  70: DEM_FILE = find_file("kosi_dem_patches.npy", data_folders)
+  71: RAIN_FILE = find_file("kosi_rain_patches.npy", data_folders)
+  72: MASK_FILE = find_file("kosi_mask_patches.npy", data_folders)
+  73: 
+  74: # ============================================================
+
+--- Around line 84 ---
+  82: print("Device:", DEVICE)
+  83: 
+  84: sar = np.load(SAR_FILE).astype(np.float32)
+  85: dem = np.load(DEM_FILE).astype(np.float32)
+  86: rain = np.load(RAIN_FILE).astype(np.float32)
+
+--- Around line 106 ---
+ 104: print("SAR:", sar.shape)
+ 105: print("DEM:", dem.shape)
+ 106: print("Rainfall:", rain.shape)
+ 107: print("Mask:", mask.shape)
+ 108: print("Known positive pixels:", valid_positive_count)
+
+--- Around line 118 ---
+ 116:         SAREncoder(),
+ 117:         DEMEncoder(),
+ 118:         RainfallEncoder()
+ 119:     ).to(DEVICE)
+ 120: 
 
 ======================================================================
 FILE: pre_flood_dataset.py
@@ -1120,457 +838,7 @@ FILE: rainfall_encoder.py
  121:     print("======================================")
 
 ======================================================================
-FILE: stage5_ablation_research\create_model_comparison.py
-======================================================================
-
---- Around line 21 ---
-  19:     "SAR-only": "SAR only",
-  20:     "DEM-only": "DEM only",
-  21:     "Rainfall-only": "Rainfall only",
-  22:     "SAR+DEM": "SAR + DEM",
-  23:     "SAR+Rainfall": "SAR + Rainfall",
-
-======================================================================
-FILE: stage6\scripts\align_jrc_to_sar.py
-======================================================================
-
---- Around line 24 ---
-  22: 
-  23: # Read reference SAR grid
-  24: with rasterio.open(sar_path) as sar:
-  25:     target_crs = sar.crs
-  26:     target_transform = sar.transform
-
---- Around line 31 ---
-  29: 
-  30: # Read and align JRC bands
-  31: with rasterio.open(jrc_path) as jrc:
-  32: 
-  33:     print("Original JRC dimensions:", jrc.width, "x", jrc.height)
-
---- Around line 51 ---
-  49:             src_transform=jrc.transform,
-  50:             src_crs=jrc.crs,
-  51:             src_nodata=jrc.nodata,
-  52:             dst_transform=target_transform,
-  53:             dst_crs=target_crs,
-
---- Around line 66 ---
-  64:         "crs": target_crs,
-  65:         "transform": target_transform,
-  66:         "nodata": -9999,
-  67:         "compress": "lzw"
-  68:     }
-
---- Around line 87 ---
-  85: 
-  86: # Verify output
-  87: with rasterio.open(output_path) as result:
-  88:     print("\nVerification:")
-  89:     print("Dimensions:", result.width, "x", result.height)
-
---- Around line 95 ---
-  93: 
-  94:     for i in range(1, 5):
-  95:         values = result.read(i)
-  96:         valid = (values != -9999) & np.isfinite(values)
-  97: 
-
-======================================================================
-FILE: stage6\scripts\assess_rainfall_suitability.py
-======================================================================
-
---- Around line 9 ---
-   7: 
-   8: CSV = (
-   9:     ROOT / "real_data" / "rainfall"
-  10:     / "nagaon_rainfall_20210624_20210703.csv"
-  11: )
-
---- Around line 31 ---
-  29: 
-  30: print("=" * 55)
-  31: print("IMD RAINFALL SPATIAL SUITABILITY ASSESSMENT")
-  32: print("=" * 55)
-  33: 
-
---- Around line 36 ---
-  34: print("Rainfall records:", len(df))
-  35: print("Missing rainfall values:", df["Rainfall_mm"].isna().sum())
-  36: print("Rainfall dates:", df["TIME"].min(), "to", df["TIME"].max())
-  37: 
-  38: print("Rainfall location:", RAIN_POINT)
-
---- Around line 43 ---
-  41: 
-  42: print("\nAssessment:")
-  43: print("Rainfall is a regional grid-point observation.")
-  44: print("It is outside the small SAR footprint.")
-  45: print("It must not be treated as pixel-level rainfall.")
-
---- Around line 48 ---
-  46: 
-  47: print("\nPotential use:")
-  48: print("Investigate rainfall as a regional temporal input.")
-  49: print("Confirm model compatibility before hybrid integration.")
-  50: 
-
-======================================================================
-FILE: stage6\scripts\check_imd_sar_proximity.py
-======================================================================
-
---- Around line 9 ---
-   7: 
-   8: nc_path = (
-   9:     ROOT / "real_data" / "rainfall"
-  10:     / "RF25_ind2021_rfp25.nc"
-  11: )
-
---- Around line 65 ---
-  63: 
-  64:     print("\nIMD grid metadata:")
-  65:     print("Rainfall units:", ds.variables["RAINFALL"].units)
-  66:     print("Time units:", ds.variables["TIME"].units)
-  67: 
-
-======================================================================
-FILE: stage6\scripts\create_flood_candidate.py
-======================================================================
-
---- Around line 15 ---
-  13: os.makedirs(out_dir, exist_ok=True)
-  14: 
-  15: with rasterio.open(pre_path) as src:
-  16:     pre_vv = src.read(1)
-  17:     pre_vh = src.read(2)
-
---- Around line 23 ---
-  21:     crs = src.crs
-  22: 
-  23: with rasterio.open(event_path) as src:
-  24:     if src.transform != transform or src.crs != crs:
-  25:         raise ValueError("Sentinel-1 grids do not match")
-
---- Around line 28 ---
-  26:     event_vv = src.read(1)
-  27:     event_vh = src.read(2)
-  28:     event_valid = src.read(3) > 0
-  29: 
-  30: with rasterio.open(jrc_path) as src:
-
---- Around line 33 ---
-  31:     if src.transform != transform or src.crs != crs:
-  32:         raise ValueError("JRC grid does not match Sentinel-1")
-  33:     occurrence = src.read(1)
-  34:     max_extent = src.read(4)
-  35: 
-
---- Around line 60 ---
-  58:     count=1,
-  59:     dtype="uint8",
-  60:     nodata=255,
-  61:     compress="lzw"
-  62: )
-
---- Around line 69 ---
-  67: out_tif = f"{out_dir}/nagaon_flood_candidate_20210703.tif"
-  68: 
-  69: with rasterio.open(out_tif, "w", **profile) as dst:
-  70:     dst.write(output, 1)
-  71:     dst.set_band_description(1, "Exploratory flood-change candidate")
-
---- Around line 74 ---
-  72: 
-  73: plt.figure(figsize=(7, 6))
-  74: plt.imshow(np.ma.masked_where(output == 255, output),
-  75:            cmap="Blues", vmin=0, vmax=1)
-  76: plt.title("Nagaon: Preliminary SAR Flood-Change Candidate")
-
-======================================================================
-FILE: stage6\scripts\inspect_nagaon_data.py
-======================================================================
-
---- Around line 14 ---
-  12: REAL_DATA = ROOT / "real_data"
-  13: 
-  14: RAINFALL_CSV = (
-  15:     REAL_DATA / "rainfall" / "nagaon_rainfall_20210624_20210703.csv"
-  16: )
-
---- Around line 21 ---
-  19: 
-  20: 
-  21: def inspect_rainfall_csv():
-  22:     print("\n" + "=" * 60)
-  23:     print("1. IMD RAINFALL CSV")
-
---- Around line 26 ---
-  24:     print("=" * 60)
-  25: 
-  26:     if not RAINFALL_CSV.exists():
-  27:         print("Rainfall CSV not found:", RAINFALL_CSV)
-  28:         return
-
---- Around line 31 ---
-  29: 
-  30:     df = pd.read_csv(RAINFALL_CSV)
-  31:     print("File:", RAINFALL_CSV.name)
-  32:     print("Rows:", len(df))
-  33:     print("Columns:", list(df.columns))
-
---- Around line 37 ---
-  35:     print(df.to_string(index=False))
-  36: 
-  37:     if "Rainfall_mm" in df.columns:
-  38:         values = pd.to_numeric(df["Rainfall_mm"], errors="coerce")
-  39:         print("\nMissing rainfall values:", values.isna().sum())
-
---- Around line 42 ---
-  40:         print("Minimum rainfall (mm):", values.min())
-  41:         print("Maximum rainfall (mm):", values.max())
-  42:         print("Mean rainfall (mm):", values.mean())
-  43: 
-  44: 
-
---- Around line 50 ---
-  48:     print("=" * 60)
-  49: 
-  50:     if not RAINFALL_NC.exists():
-  51:         print("NetCDF file not found:", RAINFALL_NC)
-  52:         return
-
---- Around line 55 ---
-  53: 
-  54:     with Dataset(RAINFALL_NC, "r") as ds:
-  55:         print("File:", RAINFALL_NC.name)
-  56:         print("Dimensions:", {
-  57:             name: len(dim) for name, dim in ds.dimensions.items()
-
---- Around line 61 ---
-  59:         print("Variables:", list(ds.variables.keys()))
-  60: 
-  61:         for name in ["LONGITUDE", "LATITUDE", "TIME", "RAINFALL"]:
-  62:             if name in ds.variables:
-  63:                 var = ds.variables[name]
-
---- Around line 96 ---
-  94:         print("  Last date:", dates[-1])
-  95: 
-  96:         rainfall = ds.variables["RAINFALL"]
-  97:         selected = []
-  98: 
-
---- Around line 105 ---
- 103:             if "2021-06-24" <= date_text <= "2021-07-03":
- 104:                 value = np.ma.asarray(
- 105:                     rainfall[i, lat_idx, lon_idx]
- 106:                 ).item()
- 107: 
-
---- Around line 129 ---
- 127: 
- 128:         try:
- 129:             with rasterio.open(file_path) as src:
- 130:                 print("  Size:", src.width, "x", src.height)
- 131:                 print("  Bands:", src.count)
-
---- Around line 135 ---
- 133:                 print("  Bounds:", src.bounds)
- 134:                 print("  Resolution:", src.res)
- 135:                 print("  NoData metadata:", src.nodata)
- 136: 
- 137:                 vv = src.read(1)
-
---- Around line 151 ---
- 149: 
- 150:                 if src.count >= 2:
- 151:                     mask = src.read(2)
- 152:                     print("  Band 2 unique values:", np.unique(mask).tolist())
- 153: 
-
---- Around line 162 ---
- 160:     print("Project root:", ROOT)
- 161: 
- 162:     inspect_rainfall_csv()
- 163:     inspect_rainfall_netcdf()
- 164:     inspect_sentinel1()
-
-======================================================================
-FILE: stage6\scripts\inspect_srtm_dem.py
-======================================================================
-
---- Around line 32 ---
-  30:         return
-  31: 
-  32:     with rasterio.open(DEM_FILE) as src:
-  33:         print("\n1. DEM FILE INFORMATION")
-  34:         print("Filename:", DEM_FILE.name)
-
---- Around line 41 ---
-  39:         print("Resolution:", src.res)
-  40:         print("Data type:", src.dtypes)
-  41:         print("NoData value:", src.nodata)
-  42: 
-  43:         if src.count < 1:
-
---- Around line 47 ---
-  45:             return
-  46: 
-  47:         dem = src.read(1, masked=True)
-  48:         valid = dem.compressed()
-  49:         valid = valid[np.isfinite(valid)]
-
---- Around line 58 ---
-  56: 
-  57:         print("Valid pixels:", valid.size)
-  58:         print("Invalid/masked pixels:", dem.size - valid.size)
-  59:         print("Minimum elevation (m):", float(valid.min()))
-  60:         print("Maximum elevation (m):", float(valid.max()))
-
---- Around line 95 ---
-  93:             ).round_offsets().round_lengths()
-  94: 
-  95:             subset = src.read(
-  96:                 1,
-  97:                 window=window,
-
-======================================================================
-FILE: stage6\scripts\stage6_alignment_check.py
-======================================================================
-
---- Around line 11 ---
-   9: ROOT = Path(__file__).resolve().parents[2]
-  10: 
-  11: rainfall_csv = (
-  12:     ROOT / "real_data" / "rainfall"
-  13:     / "nagaon_rainfall_20210624_20210703.csv"
-
---- Around line 27 ---
-  25: print("=" * 60)
-  26: 
-  27: rain = pd.read_csv(rainfall_csv)
-  28: 
-  29: rain_lon = float(rain["LONGITUDE"].iloc[0])
-
---- Around line 32 ---
-  30: rain_lat = float(rain["LATITUDE"].iloc[0])
-  31: 
-  32: print("\n1. RAINFALL LOCATION")
-  33: print("Longitude:", rain_lon)
-  34: print("Latitude:", rain_lat)
-
---- Around line 49 ---
-  47:     )
-  48: 
-  49:     print("Rainfall point inside SAR bounds:", inside)
-  50: 
-  51:     center_lon = (bounds.left + bounds.right) / 2
-
---- Around line 68 ---
-  66:     print("SAR centre:", center_lon, center_lat)
-  67:     print(
-  68:         "Approximate distance from rainfall point to SAR centre:",
-  69:         round(distance_km, 2), "km"
-  70:     )
-
---- Around line 104 ---
- 102: 
- 103: print("\n4. ALIGNMENT CONCLUSION")
- 104: print("Rainfall and SAR coordinates must be checked before fusion.")
- 105: print("This script does not create or modify any dataset.")
- 106: print("\nAlignment check completed.")
-
-======================================================================
-FILE: stage6\scripts\stage6_final_validation.py
-======================================================================
-
---- Around line 18 ---
-  16:                         / "nagaon_srtm_aligned.tif",
-  17: 
-  18:     "Rainfall CSV": ROOT / "real_data" / "rainfall"
-  19:                     / "nagaon_rainfall_20210624_20210703.csv",
-  20: 
-
---- Around line 41 ---
-  39: sar_path = FILES["Real SAR"]
-  40: dem_path = FILES["Aligned SRTM DEM"]
-  41: rain_path = FILES["Rainfall CSV"]
-  42: 
-  43: if sar_path.exists() and dem_path.exists():
-
---- Around line 55 ---
-  53: 
-  54: if rain_path.exists():
-  55:     rainfall = pd.read_csv(rain_path)
-  56:     print("\nRainfall records:", len(rainfall))
-  57:     print("Missing rainfall values:",
-
---- Around line 61 ---
-  59: 
-  60: print("\nIMPORTANT:")
-  61: print("This check does not establish rainfall pixel alignment.")
-  62: print("It does not create a hybrid dataset or evaluate a flood model.")
-  63: print("Independent real flood-reference data is still required.")
-
-======================================================================
-FILE: stage6\scripts\stage6_preprocessing.py
-======================================================================
-
---- Around line 38 ---
-  36:     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-  37: 
-  38:     with rasterio.open(SAR_FILE) as sar:
-  39:         reference_crs = sar.crs
-  40:         reference_transform = sar.transform
-
---- Around line 50 ---
-  48: 
-  49:         # Confirm that the reference SAR has valid coverage.
-  50:         sar_vv = sar.read(1)
-  51:         sar_mask = sar.read(2)
-  52: 
-
---- Around line 61 ---
-  59:         print("Valid SAR pixels:", int(sar_valid.sum()))
-  60: 
-  61:         with rasterio.open(DEM_FILE) as dem:
-  62:             print("\n2. SOURCE SRTM DEM")
-  63:             print("CRS:", dem.crs)
-
---- Around line 81 ---
-  79:                 src_transform=dem.transform,
-  80:                 src_crs=dem.crs,
-  81:                 src_nodata=dem.nodata,
-  82:                 dst_transform=reference_transform,
-  83:                 dst_crs=reference_crs,
-
---- Around line 111 ---
- 109:             "crs": reference_crs,
- 110:             "transform": reference_transform,
- 111:             "nodata": -9999.0,
- 112:             "compress": "lzw"
- 113:         }
-
-======================================================================
-FILE: stage6\scripts\verify_aligned_dem.py
-======================================================================
-
---- Around line 11 ---
-   9: SAR = ROOT / "real_data" / "sentinel1" / "nagaon" / "s1_nagaon_20210703_vv.tif"
-  10: 
-  11: with rasterio.open(DEM) as dem, rasterio.open(SAR) as sar:
-  12: 
-  13:     print("=" * 55)
-
---- Around line 35 ---
-  33:     print("\nExact same grid:", same_grid)
-  34: 
-  35:     values = dem.read(1)
-  36:     valid = np.isfinite(values) & (values != dem.nodata)
-  37: 
-
-======================================================================
-FILE: stage7\stage7_alignment_check.py
+FILE: stage7_alignment_check.py
 ======================================================================
 
 --- Around line 10 ---
@@ -1588,7 +856,7 @@ FILE: stage7\stage7_alignment_check.py
   55:             "crs": src.crs,
 
 ======================================================================
-FILE: stage7\stage7_evaluation.py
+FILE: stage7_evaluation.py
 ======================================================================
 
 --- Around line 18 ---
@@ -1598,392 +866,353 @@ FILE: stage7\stage7_evaluation.py
   19: from fusion_decoder import MultimodalFloodModel
   20: 
 
---- Around line 57 ---
-  55: 
-  56: sar = torch.tensor(
-  57:     np.load(os.path.join(PROC_DIR, "kosi_sar_patches.npy")),
-  58:     dtype=torch.float32
-  59: )
+--- Around line 51 ---
+  49: 
+  50: sar = torch.tensor(
+  51:     np.load(os.path.join(PROC_DIR, "kosi_sar_patches.npy")),
+  52:     dtype=torch.float32
+  53: )
 
---- Around line 62 ---
-  60: 
-  61: dem = torch.tensor(
-  62:     np.load(os.path.join(PROC_DIR, "kosi_dem_patches.npy")),
-  63:     dtype=torch.float32
-  64: )
+--- Around line 56 ---
+  54: 
+  55: dem = torch.tensor(
+  56:     np.load(os.path.join(PROC_DIR, "kosi_dem_patches.npy")),
+  57:     dtype=torch.float32
+  58: )
 
---- Around line 67 ---
-  65: 
-  66: rain = torch.tensor(
-  67:     np.load(os.path.join(PROC_DIR, "kosi_rain_patches.npy")),
-  68:     dtype=torch.float32
-  69: )
+--- Around line 61 ---
+  59: 
+  60: rain = torch.tensor(
+  61:     np.load(os.path.join(PROC_DIR, "kosi_rain_patches.npy")),
+  62:     dtype=torch.float32
+  63: )
 
---- Around line 72 ---
-  70: 
-  71: mask = torch.tensor(
-  72:     np.load(os.path.join(PROC_DIR, "kosi_mask_patches.npy")),
-  73:     dtype=torch.float32
-  74: )
+--- Around line 66 ---
+  64: 
+  65: mask = torch.tensor(
+  66:     np.load(os.path.join(PROC_DIR, "kosi_mask_patches.npy")),
+  67:     dtype=torch.float32
+  68: )
 
---- Around line 95 ---
-  93: print("SAR:", tuple(sar.shape))
-  94: print("DEM:", tuple(dem.shape))
-  95: print("Rainfall:", tuple(rain.shape))
-  96: print("Mask:", tuple(mask.shape))
-  97: 
+--- Around line 89 ---
+  87: print("SAR:", tuple(sar.shape))
+  88: print("DEM:", tuple(dem.shape))
+  89: print("Rainfall:", tuple(rain.shape))
+  90: print("Mask:", tuple(mask.shape))
+  91: 
 
---- Around line 111 ---
- 109:     SAREncoder(),
- 110:     DEMEncoder(),
- 111:     RainfallEncoder()
- 112: ).to(device)
- 113: 
+--- Around line 105 ---
+ 103:     SAREncoder(),
+ 104:     DEMEncoder(),
+ 105:     RainfallEncoder()
+ 106: ).to(device)
+ 107: 
 
---- Around line 233 ---
- 231: 
- 232: print("\n==============================================")
- 233: print("STAGE 7: BIHAR KOSI JUNE 2020 DIRECT TRANSFER")
- 234: print("==============================================")
- 235: 
+--- Around line 227 ---
+ 225: 
+ 226: print("\n==============================================")
+ 227: print("STAGE 7: BIHAR KOSI JUNE 2020 DIRECT TRANSFER")
+ 228: print("==============================================")
+ 229: 
 
---- Around line 295 ---
- 293: 
- 294:     writer.writerow([
- 295:         "Bihar Kosi June 2020",
- 296:         "Real",
- 297:         "Approach A - Direct Transfer",
+--- Around line 289 ---
+ 287: 
+ 288:     writer.writerow([
+ 289:         "Bihar Kosi June 2020",
+ 290:         "Real",
+ 291:         "Approach A - Direct Transfer",
 
---- Around line 323 ---
- 321: ):
- 322: 
- 323:     grid = patches_np.reshape(
- 324:         n_rows,
- 325:         n_cols,
+--- Around line 317 ---
+ 315: ):
+ 316: 
+ 317:     grid = patches_np.reshape(
+ 318:         n_rows,
+ 319:         n_cols,
 
---- Around line 332 ---
- 330:     return grid.transpose(
- 331:         0, 2, 1, 3
- 332:     ).reshape(
- 333:         n_rows * patch_size,
- 334:         n_cols * patch_size
+--- Around line 326 ---
+ 324:     return grid.transpose(
+ 325:         0, 2, 1, 3
+ 326:     ).reshape(
+ 327:         n_rows * patch_size,
+ 328:         n_cols * patch_size
 
---- Around line 346 ---
- 344: )
- 345: 
- 346: true_map = np.load(
- 347:     os.path.join(PROC_DIR, "kosi_mask_raw_330.npy")
- 348: )
+--- Around line 340 ---
+ 338: )
+ 339: 
+ 340: true_map = np.load(
+ 341:     os.path.join(PROC_DIR, "kosi_mask_raw_330.npy")
+ 342: )
 
---- Around line 408 ---
- 406: 
- 407: axes[0].set_title(
- 408:     "1. Pre-Flood SAR VV (dB)"
- 409: )
- 410: 
+--- Around line 402 ---
+ 400: 
+ 401: axes[0].set_title(
+ 402:     "1. Pre-Flood SAR VV (dB)"
+ 403: )
+ 404: 
 
---- Around line 447 ---
- 445: 
- 446: axes[3].set_title(
- 447:     "4. Reference Mask (Peak June)"
- 448: )
- 449: 
+--- Around line 441 ---
+ 439: 
+ 440: axes[3].set_title(
+ 441:     "4. Reference Mask (Peak June)"
+ 442: )
+ 443: 
 
---- Around line 473 ---
- 471: plt.suptitle(
- 472:     "Stage 7 Cross-Location Transfer: "
- 473:     f"Bihar Kosi Basin (June 2020) | "
- 474:     f"Dice={dice:.4f}, IoU={iou:.4f}",
- 475:     fontsize=13
+--- Around line 467 ---
+ 465: plt.suptitle(
+ 466:     "Stage 7 Cross-Location Transfer: "
+ 467:     f"Bihar Kosi Basin (June 2020) | "
+ 468:     f"Dice={dice:.4f}, IoU={iou:.4f}",
+ 469:     fontsize=13
 
---- Around line 482 ---
- 480: out_png = os.path.join(
- 481:     MAP_DIR,
- 482:     "kosi_june2020_direct_transfer_comparison.png"
- 483: )
- 484: 
+--- Around line 476 ---
+ 474: out_png = os.path.join(
+ 475:     MAP_DIR,
+ 476:     "kosi_june2020_direct_transfer_comparison.png"
+ 477: )
+ 478: 
 
---- Around line 497 ---
- 495: # --------------------------------------------------
- 496: 
- 497: np.save(
- 498:     os.path.join(
- 499:         MAP_DIR,
+--- Around line 491 ---
+ 489: # --------------------------------------------------
+ 490: 
+ 491: np.save(
+ 492:     os.path.join(
+ 493:         MAP_DIR,
 
---- Around line 505 ---
- 503: )
- 504: 
- 505: np.save(
- 506:     os.path.join(
- 507:         MAP_DIR,
+--- Around line 499 ---
+ 497: )
+ 498: 
+ 499: np.save(
+ 500:     os.path.join(
+ 501:         MAP_DIR,
 
 ======================================================================
-FILE: stage7\stage7_evaluation_adapted.py
+FILE: stage7_preprocessing.py
+======================================================================
+
+--- Around line 13 ---
+  11: from sar_encoder import SAREncoder
+  12: from dem_encoder import DEMEncoder
+  13: from rainfall_encoder import RainfallEncoder
+  14: 
+  15: # --------------------------------------------------
+
+--- Around line 39 ---
+  37:     os.path.join(PROC_DIR, "kosi_dem_patches.npy"),
+  38:     os.path.join(PROC_DIR, "kosi_rain_patches.npy"),
+  39:     os.path.join(PROC_DIR, "kosi_mask_patches.npy"),
+  40:     os.path.join(PROC_DIR, "kosi_mask_raw_330.npy"),
+  41:     os.path.join(PROC_DIR, "kosi_sar_raw_330.npy")
+
+--- Around line 77 ---
+  75: 
+  76: sar = torch.tensor(
+  77:     np.load(os.path.join(PROC_DIR, "kosi_sar_patches.npy")),
+  78:     dtype=torch.float32
+  79: )
+
+--- Around line 82 ---
+  80: 
+  81: dem = torch.tensor(
+  82:     np.load(os.path.join(PROC_DIR, "kosi_dem_patches.npy")),
+  83:     dtype=torch.float32
+  84: )
+
+--- Around line 87 ---
+  85: 
+  86: rain = torch.tensor(
+  87:     np.load(os.path.join(PROC_DIR, "kosi_rain_patches.npy")),
+  88:     dtype=torch.float32
+  89: )
+
+--- Around line 92 ---
+  90: 
+  91: mask = torch.tensor(
+  92:     np.load(os.path.join(PROC_DIR, "kosi_mask_patches.npy")),
+  93:     dtype=torch.float32
+  94: )
+
+--- Around line 99 ---
+  97: print("SAR:", sar.shape)
+  98: print("DEM:", dem.shape)
+  99: print("Rainfall:", rain.shape)
+ 100: print("Mask:", mask.shape)
+ 101: 
+
+--- Around line 115 ---
+ 113:     sar_encoder=SAREncoder(output_channels=32),
+ 114:     dem_encoder=DEMEncoder(output_channels=32),
+ 115:     rainfall_encoder=RainfallEncoder(
+ 116:         input_size=1,
+ 117:         hidden_size=32,
+
+--- Around line 250 ---
+ 248: 
+ 249:     writer.writerow([
+ 250:         "Bihar Kosi June 2020",
+ 251:         "Real",
+ 252:         "Approach A - Direct Transfer",
+
+--- Around line 268 ---
+ 266: def stitch_grid(patches, n_rows=33, n_cols=33, p=10):
+ 267: 
+ 268:     grid = patches.reshape(n_rows, n_cols, p, p)
+ 269: 
+ 270:     return grid.transpose(
+
+--- Around line 283 ---
+ 281: )
+ 282: 
+ 283: true_map = np.load(
+ 284:     os.path.join(PROC_DIR, "kosi_mask_raw_330.npy")
+ 285: )
+
+--- Around line 316 ---
+ 314:     sar_vis, cmap="gray", vmin=-25, vmax=0
+ 315: )
+ 316: axes[0].set_title("1. Pre-Flood SAR VV")
+ 317: 
+ 318: im = axes[1].imshow(
+
+--- Around line 360 ---
+ 358: out_png = os.path.join(
+ 359:     MAP_DIR,
+ 360:     "kosi_june2020_direct_transfer_comparison.png"
+ 361: )
+ 362: 
+
+--- Around line 370 ---
+ 368: # --------------------------------------------------
+ 369: 
+ 370: np.save(
+ 371:     os.path.join(MAP_DIR, "kosi_predicted_probabilities.npy"),
+ 372:     prob_map
+
+--- Around line 375 ---
+ 373: )
+ 374: 
+ 375: np.save(
+ 376:     os.path.join(MAP_DIR, "kosi_predicted_binary_mask.npy"),
+ 377:     pred_map
+
+======================================================================
+FILE: stage8\calculate_confusion_matrix.py
+======================================================================
+
+--- Around line 22 ---
+  20: 
+  21: 
+  22: def find_reference_mask():
+  23:     matches = glob.glob(
+  24:         "**/Reference_Mask_bihar_Kosi region.tif",
+
+--- Around line 43 ---
+  41:     if pred.shape == (1089, 1, 10, 10):
+  42:         pred = pred[:, 0, :, :]
+  43:         pred = pred.reshape(33, 33, 10, 10)
+  44:         pred = pred.transpose(0, 2, 1, 3)
+  45:         pred = pred.reshape(330, 330)
+
+--- Around line 48 ---
+  46: 
+  47:     elif pred.shape == (1089, 100):
+  48:         pred = pred.reshape(1089, 10, 10)
+  49:         pred = pred.reshape(33, 33, 10, 10)
+  50:         pred = pred.transpose(0, 2, 1, 3)
+
+--- Around line 54 ---
+  52: 
+  53:     elif pred.shape == (108900,):
+  54:         pred = pred.reshape(330, 330)
+  55: 
+  56:     if pred.shape != (330, 330):
+
+--- Around line 81 ---
+  79:     )
+  80: 
+  81: prediction = np.load(prediction_path)
+  82: prediction = convert_prediction_shape(prediction)
+  83: 
+
+--- Around line 107 ---
+ 105: # ----------------------------------------------------------
+ 106: 
+ 107: mask_path = find_reference_mask()
+ 108: 
+ 109: with rasterio.open(mask_path) as src:
+
+======================================================================
+FILE: stage8\calculate_confusion_matrix_3class.py
 ======================================================================
 
 --- Around line 14 ---
-  12: from sar_encoder import SAREncoder
-  13: from dem_encoder import DEMEncoder
-  14: from rainfall_encoder import RainfallEncoder
-  15: from fusion_decoder import MultimodalFloodModel
+  12: 
+  13: MASK_PATH = os.path.join(
+  14:     ROOT, "Kosi_June2020_Reference_Mask_3Class_fixed.tif"
+  15: )
   16: 
 
---- Around line 20 ---
-  18: MAP_DIR = os.path.join("stage7", "stage7_prediction_maps")
-  19: 
-  20: sar_raw = np.load(os.path.join(PROC_DIR, "kosi_sar_raw_330.npy"))
-  21: mask_raw = np.load(os.path.join(PROC_DIR, "kosi_mask_raw_330.npy"))
-  22: 
-
 --- Around line 26 ---
-  24:     return glob.glob(os.path.join("stage7", "**", name), recursive=True)[0]
-  25: 
-  26: with rasterio.open(find_tif("DEM_bihar_Kosi region.tif")) as src:
-  27:     dem_raw = src.read(1).astype(np.float32)[:330, :330]
-  28: with rasterio.open(find_tif("Rainfall_bihar_Kosi region(1-10).tif")) as src:
-
---- Around line 43 ---
-  41:         sar_p.append(sar_local[r0:r1, c0:c1][None, :, :])
-  42:         dem_p.append(dem_local[r0:r1, c0:c1][None, :, :])
-  43:         rain_p.append(np.transpose(rain_local[:, r0:r1, c0:c1], (1, 2, 0)).reshape(100, 10, 1))
-  44: 
-  45: sar_t = torch.tensor(np.stack(sar_p), dtype=torch.float32)
-
---- Around line 50 ---
-  48: 
-  49: device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-  50: model = MultimodalFloodModel(SAREncoder(), DEMEncoder(), RainfallEncoder()).to(device)
-  51: ckpt = torch.load(os.path.join("frozen_model", "best_flood_model.pth"), map_location=device)
-  52: model.load_state_dict(ckpt["model_state_dict"] if isinstance(ckpt, dict) and "model_state_dict" in ckpt else ckpt)
-
---- Around line 65 ---
-  63: 
-  64: probs_np = torch.cat(all_probs, dim=0).numpy()[:, 0]
-  65: prob_map = probs_np.reshape(N, N, P, P).transpose(0, 2, 1, 3).reshape(N*P, N*P)
-  66: 
-  67: y_true = mask_raw.flatten()
-
---- Around line 108 ---
- 106: with open(metrics_csv, "a", newline="") as f:
- 107:     writer = csv.writer(f)
- 108:     writer.writerow(["Bihar Kosi June 2020", "Real", "Approach B1 - Adapted Norm & Threshold", round(best_t, 4),
- 109:                      round(precision, 4), round(recall, 4), round(dice, 4), round(iou, 4), round(accuracy, 4),
- 110:                      int(tp), int(fp), int(fn), int(tn)])
-
---- Around line 113 ---
- 111: 
- 112: err_map = np.zeros_like(mask_raw, dtype=np.uint8)
- 113: err_map[(pred_map == 1) & (mask_raw == 1)] = 1
- 114: err_map[(pred_map == 1) & (mask_raw == 0)] = 2
- 115: err_map[(pred_map == 0) & (mask_raw == 1)] = 3
-
---- Around line 118 ---
- 116: 
- 117: fig, axes = plt.subplots(1, 5, figsize=(22, 4.5))
- 118: axes[0].imshow(sar_raw, cmap="gray", vmin=-25, vmax=0); axes[0].set_title("1. Pre-Flood SAR VV (dB)")
- 119: im1 = axes[1].imshow(prob_map, cmap="viridis", vmin=0, vmax=1); axes[1].set_title("2. Adapted Flood Prob")
- 120: plt.colorbar(im1, ax=axes[1], fraction=0.046)
-
---- Around line 127 ---
- 125: for ax in axes: ax.axis("off")
- 126: 
- 127: plt.suptitle(f"Stage 7 Approach B1 (Adapted): Bihar Kosi (June 2020) | Acc={accuracy:.4f}, Dice={dice:.4f}, IoU={iou:.4f}", fontsize=13)
- 128: plt.tight_layout()
- 129: out_png = os.path.join(MAP_DIR, "kosi_june2020_approach_B1_adapted.png")
-
-======================================================================
-FILE: stage7\stage7_preprocessing.py
-======================================================================
+  24: 
+  25: CROP = 330
+  26: NODATA = 255
+  27: 
+  28: 
 
 --- Around line 33 ---
-  31: 
-  32: # 2. Load preprocessed Kosi tensors
-  33: sar = torch.tensor(np.load(os.path.join(PROC_DIR, "kosi_sar_patches.npy")), dtype=torch.float32)
-  34: dem = torch.tensor(np.load(os.path.join(PROC_DIR, "kosi_dem_patches.npy")), dtype=torch.float32)
-  35: rain = torch.tensor(np.load(os.path.join(PROC_DIR, "kosi_rain_patches.npy")), dtype=torch.float32)
+  31: # ----------------------------------------------------------
+  32: 
+  33: prediction = np.load(PRED_PATH)
+  34: 
+  35: if prediction.shape == (1089, 1, 10, 10):
 
---- Around line 77 ---
-  75: accuracy = (tp + tn) / (tp + tn + fp + fn + eps)
+--- Around line 39 ---
+  37:     prediction = prediction.reshape(33, 33, 10, 10)
+  38:     prediction = prediction.transpose(0, 2, 1, 3)
+  39:     prediction = prediction.reshape(330, 330)
+  40: 
+  41: elif prediction.shape == (1089, 100):
+
+--- Around line 45 ---
+  43:     prediction = prediction.reshape(33, 33, 10, 10)
+  44:     prediction = prediction.transpose(0, 2, 1, 3)
+  45:     prediction = prediction.reshape(330, 330)
+  46: 
+  47: elif prediction.shape == (108900,):
+
+--- Around line 67 ---
+  65: # ----------------------------------------------------------
+  66: 
+  67: with rasterio.open(MASK_PATH) as src:
+  68: 
+  69:     if src.crs.to_string() != "EPSG:32645":
+
+--- Around line 75 ---
+  73:         raise ValueError("Reference raster is smaller than 330x330.")
+  74: 
+  75:     actual = src.read(1)[:CROP, :CROP]
   76: 
-  77: print("\n=== STAGE 7: BIHAR KOSI (JUNE 2020) DIRECT TRANSFER RESULTS ===")
-  78: print(f"Frozen Threshold : {THRESHOLD}")
-  79: print(f"TP={int(tp)}, FP={int(fp)}, FN={int(fn)}, TN={int(tn)}")
+  77:     if src.nodata != NODATA:
 
---- Around line 92 ---
-  90:     writer.writerow(["Evaluation", "Data_Type", "Approach", "Threshold", "Precision", "Recall", "Dice", "IoU", "Accuracy", "TP", "FP", "FN", "TN"])
-  91:     writer.writerow(["Assam 2025", "Synthetic", "Frozen Model", THRESHOLD, "-", "-", 0.8762, 0.7796, "-", "-", "-", "-", "-"])
-  92:     writer.writerow(["Bihar Kosi June 2020", "Real", "Approach A - Direct Transfer", THRESHOLD,
-  93:                      round(precision, 4), round(recall, 4), round(dice, 4), round(iou, 4), round(accuracy, 4),
-  94:                      int(tp), int(fp), int(fn), int(tn)])
+--- Around line 87 ---
+  85: # ----------------------------------------------------------
+  86: 
+  87: valid = actual != NODATA
+  88: 
+  89: actual_valid = actual[valid]
 
---- Around line 98 ---
-  96: # 7. Reconstruct 330x330 full maps from 33x33 patches & save visualizations
-  97: def stitch_grid(patches_np, n_rows=33, n_cols=33, p=10):
-  98:     grid = patches_np.reshape(n_rows, n_cols, p, p)
-  99:     return grid.transpose(0, 2, 1, 3).reshape(n_rows * p, n_cols * p)
- 100: 
+--- Around line 145 ---
+ 143: print("Reference flood candidates:", int(np.sum(actual_valid == 1)))
+ 144: print("Reference non-flood candidates:", int(np.sum(actual_valid == 0)))
+ 145: print("Excluded NoData pixels:", int(np.sum(actual == NODATA)))
+ 146: 
+ 147: print("\nCONFUSION MATRIX")
 
---- Around line 103 ---
- 101: prob_map = stitch_grid(probs_tensor.numpy()[:, 0])
- 102: pred_map = stitch_grid(preds_tensor.numpy()[:, 0])
- 103: true_map = np.load(os.path.join(PROC_DIR, "kosi_mask_raw_330.npy"))
- 104: sar_vis = np.load(os.path.join(PROC_DIR, "kosi_sar_raw_330.npy"))
- 105: 
-
---- Around line 113 ---
- 111: fig, axes = plt.subplots(1, 5, figsize=(22, 4.5))
- 112: axes[0].imshow(sar_vis, cmap="gray", vmin=-25, vmax=0)
- 113: axes[0].set_title("1. Pre-Flood SAR VV (dB)")
- 114: 
- 115: im1 = axes[1].imshow(prob_map, cmap="viridis", vmin=0, vmax=1)
-
---- Around line 123 ---
- 121: 
- 122: axes[3].imshow(true_map, cmap="Blues", vmin=0, vmax=1)
- 123: axes[3].set_title("4. Reference Mask (Peak June)")
- 124: 
- 125: cmap_err = ListedColormap(["#1a1a1a", "#2ecc71", "#e74c3c", "#f1c40f"])
-
---- Around line 132 ---
- 130:     ax.axis("off")
- 131: 
- 132: plt.suptitle(f"Stage 7 Cross-Location Transfer: Bihar Kosi Basin (June 2020) | Dice={dice:.4f}, IoU={iou:.4f}", fontsize=13)
- 133: plt.tight_layout()
- 134: out_png = os.path.join(MAP_DIR, "kosi_june2020_direct_transfer_comparison.png")
-
---- Around line 138 ---
- 136: plt.close()
- 137: 
- 138: np.save(os.path.join(MAP_DIR, "kosi_predicted_probabilities.npy"), prob_map)
- 139: np.save(os.path.join(MAP_DIR, "kosi_predicted_binary_mask.npy"), pred_map)
- 140: print(f"\nSaved metrics to: {metrics_csv}")
-
-======================================================================
-FILE: stage7_audit.py
-======================================================================
-
---- Around line 12 ---
-  10:     "sar": "kosi_sar_patches.npy",
-  11:     "dem": "kosi_dem_patches.npy",
-  12:     "rainfall": "kosi_rain_patches.npy",
-  13:     "mask": "kosi_mask_patches.npy",
-  14:     "raw_mask": "kosi_mask_raw_330.npy",
-
---- Around line 21 ---
-  19:     "sar": (1089, 1, 10, 10),
-  20:     "dem": (1089, 1, 10, 10),
-  21:     "rainfall": (1089, 100, 10, 1),
-  22:     "mask": (1089, 1, 10, 10),
-  23:     "raw_mask": (330, 330),
-
---- Around line 38 ---
-  36:         raise FileNotFoundError(f"Missing file: {path}")
-  37: 
-  38:     arr = np.load(path)
-  39:     arrays[name] = arr
-  40: 
-
---- Around line 71 ---
-  69: print("=" * 65)
-  70: 
-  71: for name in ["sar", "dem", "rainfall"]:
-  72:     print(
-  73:         name,
-
---- Around line 80 ---
-  78: # Verify that patch masks reconstruct the stored raw mask.
-  79: patch_mask = arrays["mask"][:, 0]
-  80: reconstructed = patch_mask.reshape(33, 33, 10, 10)
-  81: reconstructed = reconstructed.transpose(0, 2, 1, 3)
-  82: reconstructed = reconstructed.reshape(330, 330)
-
-======================================================================
-FILE: stage7_verify_preprocessing.py
-======================================================================
-
---- Around line 21 ---
-  19:     "sar": (-14.437231777777779, 4.918027288213476),
-  20:     "dem": (70.40362333333333, 7.1289711423263755),
-  21:     "rainfall": (11.526277866666668, 7.8513758800106075),
-  22: }
-  23: 
-
---- Around line 42 ---
-  40: 
-  41: def read_raster(path):
-  42:     with rasterio.open(path) as src:
-  43:         data = src.read().astype(np.float32)
-  44:         nodata = src.nodata
-
---- Around line 49 ---
-  47:         raise ValueError(f"Non-finite values found in {path}")
-  48: 
-  49:     if nodata is not None and np.any(data == nodata):
-  50:         raise ValueError(
-  51:             f"NoData value {nodata} found in {path}. "
-
---- Around line 99 ---
-  97: # Locate original source rasters
-  98: sar_path = find_one(
-  99:     "SAR_Pre-flood*.tif", "Pre-flood SAR"
- 100: )
- 101: dem_path = find_one(
-
---- Around line 105 ---
- 103: )
- 104: rain_path = find_one(
- 105:     "Rainfall*1-10*.tif", "Rainfall days 1-10"
- 106: )
- 107: 
-
---- Around line 111 ---
- 109: print("SAR:", sar_path)
- 110: print("DEM:", dem_path)
- 111: print("Rainfall:", rain_path)
- 112: 
- 113: # Load existing arrays
-
---- Around line 116 ---
- 114: existing_sar = np.load(SAR_ARRAY)
- 115: existing_dem = np.load(DEM_ARRAY)
- 116: existing_rain = np.load(RAIN_ARRAY)
- 117: existing_raw_sar = np.load(RAW_SAR_ARRAY)
- 118: 
-
---- Around line 126 ---
- 124: if rain.shape[0] != 10:
- 125:     raise ValueError(
- 126:         f"Expected 10 rainfall bands, found {rain.shape[0]}"
- 127:     )
- 128: 
-
---- Around line 143 ---
- 141: sar_mean, sar_std = STATS["sar"]
- 142: dem_mean, dem_std = STATS["dem"]
- 143: rain_mean, rain_std = STATS["rainfall"]
- 144: 
- 145: sar_normalized = (sar - sar_mean) / sar_std
-
---- Around line 153 ---
- 151: expected_dem = make_spatial_patches(dem_normalized)
- 152: 
- 153: # Create rainfall patches:
- 154: # [patch, 100 pixels, 10 days, 1 feature]
- 155: rain_patches = []
-
---- Around line 162 ---
- 160:             :, row:row+PATCH, col:col+PATCH
- 161:         ]
- 162:         pixel_sequences = block.transpose(1, 2, 0).reshape(100, 10, 1)
- 163:         rain_patches.append(pixel_sequences)
- 164: 
-
---- Around line 181 ---
- 179: 
- 180: results.append(compare(
- 181:     "Rainfall normalization, day order and patch extraction",
- 182:     expected_rain, existing_rain
- 183: ))
+--- Around line 174 ---
+ 172:     "Reference_Flood_Candidates": int(np.sum(actual_valid == 1)),
+ 173:     "Reference_NonFlood_Candidates": int(np.sum(actual_valid == 0)),
+ 174:     "Excluded_NoData": int(np.sum(actual == NODATA)),
+ 175:     "TP": TP,
+ 176:     "TN": TN,
 
 ======================================================================
 FILE: stage8\check_input_data.py
@@ -2065,6 +1294,66 @@ FILE: stage8\check_input_data.py
  227:     log("No rainfall GeoTIFF files identified.")
  228: 
  229: log(
+
+======================================================================
+FILE: stage8\check_normalization.py
+======================================================================
+
+--- Around line 22 ---
+  20:     "SAR": (-14.437231777777779, 4.918027288213476),
+  21:     "DEM": (70.40362333333333, 7.1289711423263755),
+  22:     "Rainfall": (11.526277866666668, 7.8513758800106075),
+  23: }
+  24: 
+
+--- Around line 29 ---
+  27:     "SAR": "SAR_VV_dB",
+  28:     "DEM": "Elevation_m",
+  29:     "Rainfall": "Rainfall_mm",
+  30: }
+  31: 
+
+--- Around line 119 ---
+ 117: def read_raster_values(path):
+ 118: 
+ 119:     with rasterio.open(path) as src:
+ 120: 
+ 121:         # Read raster with its NoData mask
+
+--- Around line 150 ---
+ 148:     ),
+ 149: 
+ 150:     "Rainfall": find_file(
+ 151:         "synthetic_assam_rainfall_june.csv",
+ 152:         "Assam rainfall CSV"
+
+--- Around line 161 ---
+ 159: 
+ 160:     "SAR": find_file(
+ 161:         "SAR_Pre-flood*.tif",
+ 162:         "Kosi pre-flood SAR"
+ 163:     ),
+
+--- Around line 170 ---
+ 168:     ),
+ 169: 
+ 170:     "Rainfall": find_file(
+ 171:         "Rainfall*1-10*.tif",
+ 172:         "Kosi rainfall days 1-10"
+
+--- Around line 180 ---
+ 178: 
+ 179: 
+ 180: for modality in ["SAR", "DEM", "Rainfall"]:
+ 181: 
+ 182:     print("\n" + "=" * 70)
+
+--- Around line 301 ---
+ 299: print("SAR: 108,900 spatial pixels")
+ 300: print("DEM: 108,900 spatial pixels")
+ 301: print("Rainfall: 1,089,000 values (10 bands)")
+ 302: 
+ 303: print("\nComparison file saved:")
 
 ======================================================================
 FILE: stage8\check_raster_metadata.py
@@ -2229,6 +1518,63 @@ FILE: stage8\compare_dataset_statistics.py
  193: 
 
 ======================================================================
+FILE: stage8\find_kosi_preprocessing.py
+======================================================================
+
+--- Around line 9 ---
+   7: 
+   8: KEYWORDS = [
+   9:     "kosi_mask_raw_330",
+  10:     "kosi_mask_patches",
+  11:     "kosi_sar_patches",
+
+--- Around line 15 ---
+  13:     "kosi_rain_patches",
+  14:     "kosi_sar_raw_330",
+  15:     "Reference_Mask_bihar",
+  16:     "Rainfall_bihar_Kosi",
+  17:     "np.save",
+
+--- Around line 20 ---
+  18:     "np.savez",
+  19:     "numpy.save",
+  20:     "np.load",
+  21:     "rasterio.open",
+  22:     "read_masks",
+
+======================================================================
+FILE: stage8\fix_reference_mask_nodata.py
+======================================================================
+
+--- Around line 4 ---
+   2: import numpy as np
+   3: 
+   4: source = "Kosi_June2020_Reference_Mask_3Class.tif"
+   5: output = "Kosi_June2020_Reference_Mask_3Class_fixed.tif"
+   6: 
+
+--- Around line 12 ---
+  10: 
+  11:     profile.update(
+  12:         nodata=255,
+  13:         compress="lzw"
+  14:     )
+
+--- Around line 21 ---
+  19: print("Corrected raster saved:", output)
+  20: 
+  21: with rasterio.open(output) as check:
+  22:     arr = check.read(1)
+  23:     valid = check.read_masks(1) > 0
+
+--- Around line 27 ---
+  25:     print("Dimensions:", arr.shape)
+  26:     print("CRS:", check.crs)
+  27:     print("NoData:", check.nodata)
+  28:     print("Pixel counts:", dict(zip(*np.unique(arr, return_counts=True))))
+  29:     print("Valid pixels:", int(valid.sum()))
+
+======================================================================
 FILE: stage8\inspect_kosi_arrays.py
 ======================================================================
 
@@ -2291,6 +1637,344 @@ FILE: stage8\person1_dataset_audit.py
   89:     "kosi_mask_raw_330.npy"
   90: )
   91: 
+
+======================================================================
+FILE: stage8\person3_evaluation\check_patch_order.py
+======================================================================
+
+--- Around line 27 ---
+  25:     raise FileNotFoundError(f"Missing file: {RAW_SAR_FILE}")
+  26: 
+  27: sar_patches = np.load(SAR_PATCH_FILE).astype(np.float32)
+  28: raw_sar = np.load(RAW_SAR_FILE).astype(np.float32)
+  29: 
+
+--- Around line 53 ---
+  51: reconstructed = (
+  52:     sar_patches[:, 0]
+  53:     .reshape(33, 33, 10, 10)
+  54:     .transpose(0, 2, 1, 3)
+  55:     .reshape(330, 330)
+
+======================================================================
+FILE: stage8\threshold_sensitivity_check.py
+======================================================================
+
+--- Around line 6 ---
+   4: 
+   5: # Load saved probability map
+   6: probabilities = np.load(
+   7:     r"stage7\stage7_prediction_maps\kosi_predicted_probabilities.npy"
+   8: )
+
+--- Around line 11 ---
+   9: 
+  10: # Load three-class reference mask
+  11: with rasterio.open(
+  12:     r"Kosi_June2020_Reference_Mask_3Class_fixed.tif"
+  13: ) as src:
+
+======================================================================
+FILE: stage8\verify_kosi_mask.py
+======================================================================
+
+--- Around line 18 ---
+  16: # Locate original reference mask
+  17: matches = glob.glob(
+  18:     os.path.join(STAGE7, "**", "Reference_Mask*.tif"),
+  19:     recursive=True
+  20: )
+
+--- Around line 30 ---
+  28: 
+  29: # Load original mask and its validity mask
+  30: with rasterio.open(mask_path) as src:
+  31:     original = src.read(1, masked=False)
+  32:     valid = src.read_masks(1) > 0
+
+--- Around line 38 ---
+  36: print("File:", mask_path)
+  37: print("Dimensions:", original.shape)
+  38: print("NoData metadata:", nodata)
+  39: print("Total pixels:", original.size)
+  40: print("Valid pixels:", int(valid.sum()))
+
+--- Around line 56 ---
+  54: print("Cropped pixels:", cropped.size)
+  55: print("Valid pixels:", int(cropped_valid.sum()))
+  56: print("Invalid / NoData pixels:", int((~cropped_valid).sum()))
+  57: print("Flood pixels:", int(np.sum(cropped == 1)))
+  58: print("Valid flood pixels:", int(np.sum((cropped == 1) & cropped_valid)))
+
+--- Around line 75 ---
+  73: 
+  74: # Load existing processed mask
+  75: raw_path = os.path.join(PROCESSED, "kosi_mask_raw_330.npy")
+  76: 
+  77: if not os.path.exists(raw_path):
+
+--- Around line 80 ---
+  78:     raise FileNotFoundError(raw_path)
+  79: 
+  80: existing = np.load(raw_path)
+  81: 
+  82: print("\n5. COMPARISON WITH EXISTING PROCESSED MASK")
+
+--- Around line 110 ---
+ 108:     "=" * 60,
+ 109:     f"Original dimensions: {original.shape}",
+ 110:     f"NoData metadata: {nodata}",
+ 111:     f"Original valid pixels: {int(valid.sum())}",
+ 112:     f"Original invalid pixels: {int((~valid).sum())}",
+
+--- Around line 127 ---
+ 125: output = os.path.join(
+ 126:     os.path.dirname(os.path.abspath(__file__)),
+ 127:     "kosi_mask_validity_report.txt"
+ 128: )
+ 129: 
+
+======================================================================
+FILE: stage9_person2\evaluate_loss_experiments.py
+======================================================================
+
+--- Around line 85 ---
+  83:             sar = batch["sar"].to(DEVICE)
+  84:             dem = batch["dem"].to(DEVICE)
+  85:             rainfall = batch["rainfall"].to(DEVICE)
+  86:             mask = batch["mask"].to(DEVICE)
+  87: 
+
+======================================================================
+FILE: stage9_person2\experiment_config.py
+======================================================================
+
+--- Around line 34 ---
+  32: DEM_DATA = KOSI_DATA_DIR / "kosi_dem_patches.npy"
+  33: RAIN_DATA = KOSI_DATA_DIR / "kosi_rain_patches.npy"
+  34: MASK_DATA = KOSI_DATA_DIR / "kosi_mask_patches.npy"
+  35: 
+  36: PROBABILITY_DATA = (
+
+--- Around line 42 ---
+  40:     / "kosi_predicted_probabilities.npy"
+  41: )
+  42: REFERENCE_MASK = KOSI_DATA_DIR / "kosi_mask_raw_330.npy"
+  43: 
+  44: # --------------------------------------------------
+
+--- Around line 140 ---
+ 138:         MASK_DATA,
+ 139:         PROBABILITY_DATA,
+ 140:         REFERENCE_MASK,
+ 141:     ]
+ 142: 
+
+======================================================================
+FILE: stage9_person2\modality_ablation.py
+======================================================================
+
+--- Around line 30 ---
+  28:     "full_model": (True, True, True),
+  29:     "sar_dem": (True, True, False),
+  30:     "sar_rainfall": (True, False, True),
+  31:     "dem_rainfall": (False, True, True)
+  32: }
+
+--- Around line 81 ---
+  79: # =========================================================
+  80: 
+  81: def masked_forward(model, sar, dem, rainfall, modality_flags):
+  82: 
+  83:     use_sar, use_dem, use_rainfall = modality_flags
+
+--- Around line 87 ---
+  85:     sar_features = model.sar_encoder(sar)
+  86:     dem_features = model.dem_encoder(dem)
+  87:     rainfall_features = model.rainfall_encoder(rainfall)
+  88: 
+  89:     if not use_sar:
+
+--- Around line 95 ---
+  93:         dem_features = torch.zeros_like(dem_features)
+  94: 
+  95:     if not use_rainfall:
+  96:         rainfall_features = torch.zeros_like(rainfall_features)
+  97: 
+
+--- Around line 101 ---
+  99:         sar_features,
+ 100:         dem_features,
+ 101:         rainfall_features
+ 102:     )
+ 103: 
+
+--- Around line 126 ---
+ 124:             sar = batch["sar"].to(DEVICE)
+ 125:             dem = batch["dem"].to(DEVICE)
+ 126:             rainfall = batch["rainfall"].to(DEVICE)
+ 127:             mask = batch["mask"].to(DEVICE)
+ 128: 
+
+--- Around line 133 ---
+ 131:                 sar,
+ 132:                 dem,
+ 133:                 rainfall,
+ 134:                 modality_flags
+ 135:             )
+
+--- Around line 185 ---
+ 183:             "sar_used": flags[0],
+ 184:             "dem_used": flags[1],
+ 185:             "rainfall_used": flags[2],
+ 186:             "threshold": THRESHOLD,
+ 187:             "precision": metrics["precision"],
+
+======================================================================
+FILE: stage9_person2\normalization_dataset.py
+======================================================================
+
+--- Around line 126 ---
+ 124:         sample = self.dataset[index]
+ 125: 
+ 126:         for modality in ["sar", "dem", "rainfall"]:
+ 127: 
+ 128:             original_values = sample[modality].clone()
+
+--- Around line 189 ---
+ 187:         print("\nMETHOD:", method)
+ 188: 
+ 189:         for modality in ["sar", "dem", "rainfall"]:
+ 190: 
+ 191:             values = batch[modality]
+
+======================================================================
+FILE: stage9_person2\normalization_experiments.py
+======================================================================
+
+--- Around line 44 ---
+  42: 
+  43: sar_values = []
+  44: rainfall_values = []
+  45: 
+  46: for index in range(len(train_dataset)):
+
+--- Around line 56 ---
+  54:     )
+  55: 
+  56:     rainfall_raw = (
+  57:         sample["rainfall"].numpy()
+  58:         * original_stats["rainfall"]["std"]
+
+--- Around line 62 ---
+  60:     )
+  61: 
+  62:     sar_values.append(sar_raw.reshape(-1))
+  63:     rainfall_values.append(rainfall_raw.reshape(-1))
+  64: 
+
+--- Around line 72 ---
+  70: 
+  71: for district, grid in train_dataset.dem_grids.items():
+  72:     dem_values.append(grid.reshape(-1))
+  73: 
+  74: dem_values = np.concatenate(dem_values)
+
+--- Around line 93 ---
+  91:     "sar": calculate_stats(sar_values),
+  92:     "dem": calculate_stats(dem_values),
+  93:     "rainfall": calculate_stats(rainfall_values)
+  94: }
+  95: 
+
+======================================================================
+FILE: stage9_person2\normalization_training_experiment.py
+======================================================================
+
+--- Around line 27 ---
+  25: from sar_encoder import SAREncoder
+  26: from dem_encoder import DEMEncoder
+  27: from rainfall_encoder import RainfallEncoder
+  28: from fusion_decoder import MultimodalFloodModel
+  29: 
+
+======================================================================
+FILE: stage9_person2\threshold_sensitivity.py
+======================================================================
+
+--- Around line 19 ---
+  17: 
+  18: PROB_FILE = DATA_DIR / "kosi_predicted_probabilities.npy"
+  19: MASK_FILE = DATA_DIR / "kosi_mask_raw_330.npy"
+  20: 
+  21: THRESHOLDS = np.round(np.arange(0.10, 0.91, 0.05), 2)
+
+--- Around line 34 ---
+  32:         raise FileNotFoundError(MASK_FILE)
+  33: 
+  34:     probabilities = np.load(PROB_FILE).astype(np.float32)
+  35:     reference = np.load(MASK_FILE).astype(np.float32)
+  36: 
+
+--- Around line 47 ---
+  45: 
+  46:     # Only known positive observations are valid.
+  47:     # Zero values include NoData and must not be treated as negatives.
+  48:     valid_flood = reference == 1
+  49: 
+
+======================================================================
+FILE: stage9_person2\train_improved_model.py
+======================================================================
+
+--- Around line 68 ---
+  66: from sar_encoder import SAREncoder
+  67: from dem_encoder import DEMEncoder
+  68: from rainfall_encoder import RainfallEncoder
+  69: from fusion_decoder import MultimodalFloodModel
+  70: 
+
+--- Around line 76 ---
+  74:         SAREncoder(),
+  75:         DEMEncoder(),
+  76:         RainfallEncoder()
+  77:     )
+  78: 
+
+--- Around line 110 ---
+ 108:         probabilities = torch.sigmoid(logits)
+ 109: 
+ 110:         probabilities = probabilities.reshape(-1)
+ 111:         targets = targets.reshape(-1)
+ 112: 
+
+--- Around line 186 ---
+ 184:     targets = (targets >= 0.5).float()
+ 185: 
+ 186:     predictions = predictions.reshape(-1)
+ 187:     targets = targets.reshape(-1)
+ 188: 
+
+--- Around line 231 ---
+ 229:             sar = batch["sar"].to(DEVICE)
+ 230:             dem = batch["dem"].to(DEVICE)
+ 231:             rainfall = batch["rainfall"].to(DEVICE)
+ 232:             mask = batch["mask"].to(DEVICE)
+ 233: 
+
+--- Around line 294 ---
+ 292:             sar = batch["sar"].to(DEVICE)
+ 293:             dem = batch["dem"].to(DEVICE)
+ 294:             rainfall = batch["rainfall"].to(DEVICE)
+ 295:             mask = batch["mask"].to(DEVICE)
+ 296: 
+
+--- Around line 299 ---
+ 297:             optimizer.zero_grad()
+ 298: 
+ 299:             outputs = model(sar, dem, rainfall)
+ 300: 
+ 301:             logits = outputs["logits"]
 
 ======================================================================
 FILE: test_all_encoders.py
@@ -2587,5 +2271,5 @@ FILE: verify_modalities.py
   47: 
 
 ======================================================================
-TOTAL MATCHED SECTIONS: 343
+TOTAL MATCHED SECTIONS: 298
 TRACE COMPLETE

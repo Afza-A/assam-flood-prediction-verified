@@ -1,9 +1,9 @@
+
 import os
-import json
 import sys
+import json
 from pathlib import Path
 
-import numpy as np
 import torch
 from torch.utils.data import Dataset
 
@@ -13,20 +13,12 @@ from torch.utils.data import Dataset
 # =========================================================
 
 STAGE9_DIR = Path(__file__).resolve().parent
-
-PROJECT_DIR = (
-    STAGE9_DIR.parent
-    / "assam-multimodal-flood-prediction"
-    / "assam-multimodal-flood-prediction"
-)
+PROJECT_DIR = STAGE9_DIR.parent
 
 REPORT_DIR = STAGE9_DIR / "reports"
 
 ORIGINAL_STATS_FILE = PROJECT_DIR / "normalization_stats.json"
-
-TRAINING_STATS_FILE = (
-    REPORT_DIR / "training_normalization_stats.json"
-)
+TRAINING_STATS_FILE = REPORT_DIR / "training_normalization_stats.json"
 
 sys.path.insert(0, str(PROJECT_DIR))
 
@@ -54,10 +46,10 @@ class NormalizationDataset(Dataset):
 
     def __init__(self, split="train", method="original_assam"):
 
-
-        
         os.chdir(PROJECT_DIR)
+
         from pre_flood_dataset import AssamFloodDataset
+
         if method not in [
             "original_assam",
             "training_set_zscore",
@@ -66,12 +58,9 @@ class NormalizationDataset(Dataset):
             raise ValueError("Unknown normalization method.")
 
         self.dataset = AssamFloodDataset(split)
-
         self.method = method
 
-        self.original_stats, self.training_stats = (
-            load_statistics()
-        )
+        self.original_stats, self.training_stats = load_statistics()
 
         print("\nNORMALIZATION WRAPPER")
         print("Split:", split)
@@ -90,9 +79,7 @@ class NormalizationDataset(Dataset):
         original_mean = self.original_stats[modality]["mean"]
         original_std = self.original_stats[modality]["std"]
 
-        return (
-            values * original_std + original_mean
-        )
+        return values * original_std + original_mean
 
     # -----------------------------------------------------
     # Apply selected normalization
@@ -121,8 +108,9 @@ class NormalizationDataset(Dataset):
             stats = self.training_stats[modality]
 
             return (
-                (values - stats["min"])
-                / (stats["max"] - stats["min"])
+                values - stats["min"]
+            ) / (
+                stats["max"] - stats["min"]
             )
 
         raise ValueError("Unsupported normalization method.")
@@ -152,6 +140,7 @@ class NormalizationDataset(Dataset):
             sample[modality] = normalized_values.float()
 
             if self.method == "original_assam":
+
                 max_difference = (
                     sample[modality] - original_values
                 ).abs().max().item()
@@ -163,7 +152,6 @@ class NormalizationDataset(Dataset):
                     )
 
         return sample
-
 
 
 # =========================================================
@@ -211,4 +199,3 @@ if __name__ == "__main__":
             )
 
     print("\nNORMALIZATION WRAPPER TEST COMPLETED")
-

@@ -18,16 +18,11 @@ from torch.utils.data import DataLoader
 
 STAGE9_DIR = Path(__file__).resolve().parent
 
-PROJECT_DIR = (
-    STAGE9_DIR.parent
-    / "assam-multimodal-flood-prediction"
-    / "assam-multimodal-flood-prediction"
-)
+PROJECT_DIR = STAGE9_DIR.parent
 
-MODEL_DIR = PROJECT_DIR / "frozen_model"
+MODEL_DIR = PROJECT_DIR
 
 CHECKPOINT_PATH = MODEL_DIR / "best_flood_model.pth"
-
 OUTPUT_DIR = STAGE9_DIR / "experimental_checkpoints"
 REPORT_DIR = STAGE9_DIR / "reports"
 

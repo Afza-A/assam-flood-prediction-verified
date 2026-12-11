@@ -22,14 +22,8 @@ PROC_DIR = os.path.join("stage7", "processed")
 MAP_DIR = os.path.join("stage7", "stage7_prediction_maps")
 
 os.makedirs(MAP_DIR, exist_ok=True)
-
-CHECKPOINT_PATH = os.path.join(
-    "frozen_model", "best_flood_model.pth"
-)
-
-THRESHOLD_PATH = os.path.join(
-    "frozen_model", "best_threshold.json"
-)
+CHECKPOINT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "best_flood_model.pth")
+THRESHOLD_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "best_threshold.json")
 
 METRICS_PATH = os.path.join(
     "stage7", "stage7_metrics.csv"
@@ -519,3 +513,4 @@ print("Prediction map:", out_png)
 
 print("\nNo model retraining or fine-tuning was performed.")
 print("Frozen checkpoint and threshold were retained.")
+
