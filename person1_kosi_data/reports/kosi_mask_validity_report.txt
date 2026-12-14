@@ -1,0 +1,16 @@
+KOSI REFERENCE MASK VALIDITY REPORT
+============================================================
+Original dimensions: (333, 333)
+NoData metadata: 0.0
+Original valid pixels: 313
+Original invalid pixels: 110576
+Original flood pixels: 313
+Cropped valid pixels: 312
+Cropped invalid pixels: 108588
+Cropped flood pixels: 312
+Valid non-flood pixels: 0
+Flood pixels outside crop: 1
+Existing mask exactly matches cropped raw raster: True
+Flood-label validity match: True
+
+IMPORTANT: Invalid pixels must not be treated as confirmed non-flood labels.

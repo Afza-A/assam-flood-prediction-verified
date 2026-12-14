@@ -14,17 +14,13 @@ print("\nKOSI REFERENCE MASK VALIDITY CHECK")
 print("=" * 60)
 
 # Locate original reference mask
-matches = glob.glob(
-    os.path.join(STAGE7, "**", "Reference_Mask*.tif"),
-    recursive=True
+mask_path = os.path.join(
+    PROJECT,
+    "Reference_Mask_bihar_Kosi region.tif"
 )
 
-if len(matches) != 1:
-    raise RuntimeError(
-        f"Expected one reference mask, found {len(matches)}"
-    )
-
-mask_path = matches[0]
+if not os.path.exists(mask_path):
+    raise FileNotFoundError(mask_path)
 
 # Load original mask and its validity mask
 with rasterio.open(mask_path) as src:
