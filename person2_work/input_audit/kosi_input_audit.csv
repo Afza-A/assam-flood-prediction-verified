@@ -1,0 +1,18 @@
+bands,bounds,crs,dtype,file,finite_values,infinite_values,maximum,mean,minimum,nan_values,nodata,resolution,shape,std,total_values,type
+,,,float32,kosi_sar_patches.npy,108900,0,4.045954704284668,1.281119704246521,-1.623275876045227,0,,,"(1089, 1, 10, 10)",0.3449084460735321,108900,NumPy
+,,,float32,kosi_dem_patches.npy,108900,0,-1.0385265350341797,-2.586289644241333,-3.843980550765991,0,,,"(1089, 1, 10, 10)",0.3263571560382843,108900,NumPy
+,,,float32,kosi_rain_patches.npy,1089000,0,4.953975200653076,-0.8358440399169922,-1.4680582284927368,0,,,"(1089, 100, 10, 1)",1.6816092729568481,1089000,NumPy
+,,,float32,kosi_mask_patches.npy,108900,0,1.0,0.0028650136664509773,0.0,0,,,"(1089, 1, 10, 10)",0.05344909429550171,108900,NumPy
+,,,float32,kosi_mask_raw_330.npy,108900,0,1.0,0.0028650136664509773,0.0,0,,,"(330, 330)",0.05344909802079201,108900,NumPy
+,,,float32,kosi_sar_raw_330.npy,108900,0,5.460882663726807,-8.136651039123535,-22.420547485351562,0,,,"(330, 330)",1.696269154548645,108900,NumPy
+,,,float32,kosi_predicted_probabilities.npy,108900,0,0.9815739989280701,0.5266721248626709,0.01047530211508274,0,,,"(330, 330)",0.27425244450569153,108900,NumPy
+,,,float32,kosi_predicted_binary_mask.npy,108900,0,1.0,0.603314995765686,0.0,0,,,"(330, 330)",0.4892095625400543,108900,NumPy
+1,"BoundingBox(left=473010.0, bottom=2876250.0, right=483000.0, top=2886240.0)",EPSG:32645,"('float32',)",DEM_bihar_Kosi region.tif,,,,,,,-inf,"(30.0, 30.0)",333 x 333,,,GeoTIFF
+1,"BoundingBox(left=473010.0, bottom=2876250.0, right=483000.0, top=2886240.0)",EPSG:32645,"('float32',)",SAR_Pre-flood_bihar_Kosi region.tif,,,,,,,-inf,"(30.0, 30.0)",333 x 333,,,GeoTIFF
+1,"BoundingBox(left=473010.0, bottom=2876250.0, right=483000.0, top=2886240.0)",EPSG:32645,"('float32',)",SAR_Peak-flood_bihar_Kosi region.tif,,,,,,,-inf,"(30.0, 30.0)",333 x 333,,,GeoTIFF
+1,"BoundingBox(left=473010.0, bottom=2876250.0, right=483000.0, top=2886240.0)",EPSG:32645,"('float32',)",SAR_Post-flood_bihar_Kosi region.tif,,,,,,,-inf,"(30.0, 30.0)",333 x 333,,,GeoTIFF
+10,"BoundingBox(left=473010.0, bottom=2876250.0, right=483000.0, top=2886240.0)",EPSG:32645,"('float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32')",Rainfall_bihar_Kosi region(1-10).tif,,,,,,,-inf,"(30.0, 30.0)",333 x 333,,,GeoTIFF
+10,"BoundingBox(left=473010.0, bottom=2876250.0, right=483000.0, top=2886240.0)",EPSG:32645,"('float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32')",Rainfall_bihar_Kosi region(11-20).tif,,,,,,,-inf,"(30.0, 30.0)",333 x 333,,,GeoTIFF
+10,"BoundingBox(left=473010.0, bottom=2876250.0, right=483000.0, top=2886240.0)",EPSG:32645,"('float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32', 'float32')",Rainfall_bihar_Kosi region(21-30).tif,,,,,,,-inf,"(30.0, 30.0)",333 x 333,,,GeoTIFF
+1,"BoundingBox(left=473010.0, bottom=2876250.0, right=483000.0, top=2886240.0)",EPSG:32645,"('uint8',)",Reference_Mask_bihar_Kosi region.tif,,,,,,,0.0,"(30.0, 30.0)",333 x 333,,,GeoTIFF
+1,"BoundingBox(left=473010.0, bottom=2876250.0, right=483000.0, top=2886240.0)",EPSG:32645,"('uint8',)",Kosi_June2020_Reference_Mask_3Class_fixed.tif,,,,,,,255.0,"(30.0, 30.0)",333 x 333,,,GeoTIFF

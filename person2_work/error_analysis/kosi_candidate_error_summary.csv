@@ -1,0 +1,4 @@
+scenario,threshold,valid_candidate_pixels,TP,FP,TN,FN
+Original frozen baseline,0.5,1030,24,577,413,16
+DEM normalized,0.5,1030,17,394,596,23
+SAR normalized,0.5,1030,29,697,293,11

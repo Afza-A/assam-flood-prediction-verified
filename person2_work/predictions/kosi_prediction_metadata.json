@@ -1,0 +1,44 @@
+{
+    "study_area": "Kosi River Basin, Bihar, India",
+    "event": "June 2020",
+    "product": "Frozen-model direct-transfer prediction",
+    "model_checkpoint": "frozen_model/best_flood_model.pth",
+    "threshold": 0.5,
+    "source_reference_raster": "SAR_Pre-flood_bihar_Kosi region.tif",
+    "crop": "Top-left 330 x 330 pixels from 333 x 333 source grid",
+    "width": 330,
+    "height": 330,
+    "crs": "EPSG:32645",
+    "transform": [
+        30.0,
+        0.0,
+        473010.0,
+        0.0,
+        -30.0,
+        2886240.0,
+        0.0,
+        0.0,
+        1.0
+    ],
+    "bounds": [
+        473010.0,
+        2876340.0,
+        482910.0,
+        2886240.0
+    ],
+    "resolution": [
+        30.0,
+        30.0
+    ],
+    "probability": {
+        "minimum": 0.01047530211508274,
+        "maximum": 0.9815739989280701,
+        "mean": 0.5266721248626709
+    },
+    "binary_prediction": {
+        "flood_pixels": 65701,
+        "non_flood_pixels": 43199,
+        "flood_percentage": 60.33149678604224
+    },
+    "ground_truth_note": "Predictions are not independently verified flood boundaries."
+}

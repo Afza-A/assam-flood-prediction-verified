@@ -1,0 +1,38 @@
+DEM_bihar_Kosi region | EPSG:32645 | 333x333 | pixel 30.00 | grid matches: True | min 43.000 max 63.000 mean 51.942 | valid pixels 110889
+Kosi_June2020_Reference_Mask_3Class_fixed | EPSG:32645 | 333x333 | pixel 30.00 | grid matches: True | min 0.000 max 1.000 mean 0.038 | valid pixels 1060
+SAR_Peak-flood_bihar_Kosi region | EPSG:32645 | 333x333 | pixel 30.00 | grid matches: True | min -22.007 max -0.087 mean -9.917 | valid pixels 110889
+SAR_Post-flood_bihar_Kosi region | EPSG:32645 | 333x333 | pixel 30.00 | grid matches: True | min -22.087 max 7.055 mean -8.715 | valid pixels 110889
+SAR_Pre-flood_bihar_Kosi region | EPSG:32645 | 333x333 | pixel 30.00 | grid matches: True | min -22.421 max 5.461 mean -8.136 | valid pixels 110889
+Rainfall_bihar_Kosi region(1-10) | EPSG:32645 | 333x333 | pixel 30.00 | grid matches: True
+Rainfall_bihar_Kosi region(11-20) | EPSG:32645 | 333x333 | pixel 30.00 | grid matches: True
+Rainfall_bihar_Kosi region(21-30) | EPSG:32645 | 333x333 | pixel 30.00 | grid matches: True
+Rainfall_bihar_Kosi region(1-10) band 1: max 0.90, mean 0.78
+Rainfall_bihar_Kosi region(1-10) band 2: max 0.00, mean 0.00
+Rainfall_bihar_Kosi region(1-10) band 3: max 1.11, mean 0.91
+Rainfall_bihar_Kosi region(1-10) band 4: max 5.03, mean 3.62
+Rainfall_bihar_Kosi region(1-10) band 5: max 50.42, mean 44.31
+Rainfall_bihar_Kosi region(1-10) band 6: max 0.00, mean 0.00
+Rainfall_bihar_Kosi region(1-10) band 7: max 0.00, mean 0.00
+Rainfall_bihar_Kosi region(1-10) band 8: max 0.00, mean 0.00
+Rainfall_bihar_Kosi region(1-10) band 9: max 0.00, mean 0.00
+Rainfall_bihar_Kosi region(1-10) band 10: max 0.00, mean 0.00
+Rainfall_bihar_Kosi region(11-20) band 1: max 0.19, mean 0.17
+Rainfall_bihar_Kosi region(11-20) band 2: max 2.99, mean 2.88
+Rainfall_bihar_Kosi region(11-20) band 3: max 6.66, mean 6.14
+Rainfall_bihar_Kosi region(11-20) band 4: max 6.94, mean 6.68
+Rainfall_bihar_Kosi region(11-20) band 5: max 47.13, mean 43.88
+Rainfall_bihar_Kosi region(11-20) band 6: max 0.00, mean 0.00
+Rainfall_bihar_Kosi region(11-20) band 7: max 23.06, mean 10.87
+Rainfall_bihar_Kosi region(11-20) band 8: max 39.62, mean 28.65
+Rainfall_bihar_Kosi region(11-20) band 9: max 39.62, mean 28.65
+Rainfall_bihar_Kosi region(11-20) band 10: max 0.00, mean 0.00
+Rainfall_bihar_Kosi region(21-30) band 1: max 0.00, mean 0.00
+Rainfall_bihar_Kosi region(21-30) band 2: max 15.07, mean 10.18
+Rainfall_bihar_Kosi region(21-30) band 3: max 20.12, mean 3.01
+Rainfall_bihar_Kosi region(21-30) band 4: max 16.40, mean 13.04
+Rainfall_bihar_Kosi region(21-30) band 5: max 65.58, mean 53.39
+Rainfall_bihar_Kosi region(21-30) band 6: max 23.15, mean 14.83
+Rainfall_bihar_Kosi region(21-30) band 7: max 43.97, mean 38.69
+Rainfall_bihar_Kosi region(21-30) band 8: max 15.90, mean 13.69
+Rainfall_bihar_Kosi region(21-30) band 9: max 0.00, mean 0.00
+Rainfall_bihar_Kosi region(21-30) band 10: max 15.90, mean 13.69
